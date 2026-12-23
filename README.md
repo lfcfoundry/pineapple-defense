@@ -88,7 +88,7 @@ A short picture tour shows the first time you open the game (you can skip it, an
 | <img src="docs/img/stage1.jpg" width="170"> | <img src="docs/img/stage2.jpg" width="170"> | <img src="docs/img/stage3.jpg" width="170"> | <img src="docs/img/stage4.jpg" width="170"> | <img src="docs/img/stage5.jpg" width="170"> |
 | **1. Sandy Snack Shore**<br>Coach Waddles | **2. Flip-Flop Flats**<br>Captain Flipper | **3. Iceberg Harbor Hullabaloo**<br>Sir Slidealot | **4. Stormy Splash Sea**<br>Madame Mohawk | **5. Glacier Party Fortress**<br>Grand Champion Bernard |
 
-<p align="center"><img src="docs/img/trophies.jpg" alt="Trophies" width="200"> <img src="docs/img/shop.jpg" alt="Shop" width="200"></p>
+<p align="center"><img src="docs/img/roll-ready.jpg" alt="Pineapple Roll" width="200"> <img src="docs/img/trophies.jpg" alt="Trophies" width="200"> <img src="docs/img/shop.jpg" alt="Shop" width="200"></p>
 <p align="center"><sub>Pineapple Roll (the bonus game) · Trophies · Shop</sub></p>
 
 ## Shop upgrades
