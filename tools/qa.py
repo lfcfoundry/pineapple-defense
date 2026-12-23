@@ -138,7 +138,9 @@ def report(label, res, lay):
 
 # 3b. frozen saves from older releases must still load, keep their values and start a game (Round 41)
 OLDSAVE_JS = '''(async()=>{const raw=JSON.parse(window.__fixRaw),bad=[],sv=__pd.sv(),wait=ms=>new Promise(r=>setTimeout(r,ms));
-for(const k in raw){if(k==='seen'||k==='aim'||k==='sa')continue;if(sv[k]!==raw[k])bad.push(k+' is '+sv[k]+', saved as '+raw[k]);}
+/* the cannon update removed the helpers: their price comes back once and their levels read zero */
+const sum=(l,n)=>l.slice(0,n|0).reduce((x,y)=>x+y,0),back=(raw.au?40:0)+sum([50,80,120],raw.ar)+sum([60,100],raw.ap)+sum([80,100,150],raw.lm),want=Object.assign({},raw,{au:0,ar:0,ap:0,lm:0});if('bank' in raw||back)want.bank=(raw.bank|0)+back;
+for(const k in raw){if(k==='seen'||k==='aim'||k==='sa')continue;if(sv[k]!==want[k])bad.push(k+' is '+sv[k]+', saved as '+raw[k]+', want '+want[k]);}
 const D={sl:0,sg:0,sc:0,hs:0,sk:2,cp:0};for(const k in D)if(sv[k]!==D[k]&&!(k in raw))bad.push('new field '+k+' started as '+sv[k]+', not '+D[k]);
 const c=document.getElementById('bCont');if(!c||c.disabled)bad.push('Continue is not offered');
 __pd.cont();await wait(150);if(__pd.S.stage!==raw.stage||__pd.S.wave!==raw.wave+1)bad.push('Continue started stage '+__pd.S.stage+' wave '+__pd.S.wave);
