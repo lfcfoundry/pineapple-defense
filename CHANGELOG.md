@@ -5,14 +5,6 @@ What changed in each version of Pineapple Defense, in plain words. Version stamp
 Developers: [CHANGELOG-DEV.md](CHANGELOG-DEV.md) has the same versions in three depths (Quick, Details, Deep). Each release below lists the browsers it was tested in; where that was not recorded it says so.
 
 ## @VER@
-- The game now fills tall phone screens, so the top bar sits at the top.
-- The cannon rolls back on its wheels, bounces and settles, breathes while it waits, and has a lit fuse.
-- New golden pineapple cannon: tap where you want to hit (or pick Swipe), with thick smoke and sparks. It replaces the slingshot.
-- Each stage now has a set number of pineapples, a set order of kinds, and 1 to 3 stars.
-- The field is wider, with seven lanes.
-- From stage 3, penguins throw snowballs at the cannon: shoot them down or use a Snow Shield.
-- The helpers and the cheer bar are gone. Golden Pineapples you spent on helpers are given back.
-- New trophy, Cool Shot, replaces Team Spirit, and Phew! is now for clearing a wave with 3 pineapples or fewer left.
 - The stage progress bar and the cheer bar are now drawn into the game picture in Firefox, so the game plays a little more smoothly there. Same look.
 - The counters at the top of a stage are now drawn into the game picture, and the last soft shadows on the buttons, bars and counters are flat edges (your pick), so Firefox plays much more smoothly. Everything works as before, including screen readers.
 - The thin white highlight along the top of the counters, progress bar and side bars is now a plain gradient, so Firefox draws it faster. Same look.
