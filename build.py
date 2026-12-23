@@ -26,7 +26,6 @@ def font_face(fam, fname, weight):
             "src:url(data:font/%s;base64,%s) format('%s')}" % (fam, weight, FONT_FLAVOR, b64, FONT_FLAVOR))
 
 LAB = "--lab" in sys.argv
-V2TEST = "--v2test" in sys.argv   # the unlisted v2 test page: own save keys, noindex, device line at the top, full screen on Play, self-update
 MIN = "--min" in sys.argv
 
 def baked_json():
@@ -36,16 +35,14 @@ def baked_json():
 
 def game_js():
     g = (S / "game.js").read_text(encoding="utf-8")
-    if LAB or V2TEST:   # testers keep their own save and their own one-tab lock
-        g = g.replace("key: 'pd-save'", "key: 'pd-lab-save'" if LAB else "key: 'pd-v2-save'").replace("'pd-open'", "'pd-lab-open'" if LAB else "'pd-v2-open'")
+    if LAB:
+        g = g.replace("key: 'pd-save'", "key: 'pd-lab-save'").replace("'pd-open'", "'pd-lab-open'")  # the tester keeps its own save (and its own one-tab lock)
     g = g.replace("/*{{CORE_PLAN}}*/", (S / "coreplan.js").read_text(encoding="utf-8"))
     g = g.replace("/*{{STAGES_JS}}*/", (S / "stages.js").read_text(encoding="utf-8"))
     g = g.replace("/*{{EVOLVE_JS}}*/", (S / "evolve.js").read_text(encoding="utf-8"))
     g = g.replace("/*{{GEAR_JS}}*/", (S / "gear.js").read_text(encoding="utf-8"))
     g = g.replace("/*{{EXTRAS_JS}}*/", (S / "extras.js").read_text(encoding="utf-8"))
-    g = g.replace("/*{{CANNON_JS}}*/", (S / "cannon.js").read_text(encoding="utf-8"))
     g = g.replace("/*{{SPEEDCHECK_JS}}*/", (S / "speedcheck.js").read_text(encoding="utf-8") if LAB else "")
-    g = g.replace("/*{{TEST_JS}}*/", (S / "testpage.js").read_text(encoding="utf-8") if V2TEST else "")
     g = g.replace("/*{{LAB_JS}}*/", (S / "lab" / "lab.js").read_text(encoding="utf-8") if LAB else "")
     return g
 
@@ -100,28 +97,26 @@ def main():
         assert k in t, k
         t = t.replace(k, v)
     t = t.replace("<!--{{LAB_BTN}}-->", '<div class="row"><button class="btn" id="bLab" type="button">Test Lab</button></div>' if LAB else "")
-    t = t.replace("{{VERSION}}", ver + (" LAB" if LAB else (" TEST" if V2TEST else "")))
-    if V2TEST: t = t.replace("connect-src 'none'", "connect-src 'self'", 1).replace("<title>", "<title>TEST v2 - ", 1)   # self only: the page reads its own version.txt
-    if LAB or V2TEST: t = t.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1)   # the tester page is unlisted: keep it out of search
+    t = t.replace("{{VERSION}}", ver + (" LAB" if LAB else ""))
+    if LAB: t = t.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1)   # the tester page is unlisted: keep it out of search
     assert "{{" not in re.sub(r"\$\{\{", "", t.replace("{{VERSION}}", "")) or True
-    out = R / "dist" / "lab" / "index.html" if LAB else (R / "v2-test" / "index.html" if V2TEST else R / "play" / "index.html")
+    out = R / "dist" / "lab" / "index.html" if LAB else R / "play" / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    if V2TEST: (out.parent / "version.txt").write_text(ver + "\n")
     m = None if os.environ.get("PD_READABLE") else minify(t)   # the page itself is the minified one (about 20% faster to start in all four test browsers, see AGENTS.md); the readable copy goes to dist/readable
     if m is None:
         if not os.environ.get("PD_READABLE"): print("no esbuild found (npm i --no-save esbuild, or set PD_ESBUILD): wrote the readable page, which starts slower")
         out.write_text(t, encoding="utf-8")
         print("built", out.relative_to(R), ver, len(t) // 1024, "KB")
     else:
-        ro = R / "dist" / ("lab-readable" if LAB else ("v2test-readable" if V2TEST else "readable")) / "index.html"
+        ro = R / "dist" / ("lab-readable" if LAB else "readable") / "index.html"
         ro.parent.mkdir(parents=True, exist_ok=True); ro.write_text(t, encoding="utf-8")
         out.write_text(m, encoding="utf-8")
         print("built", out.relative_to(R), ver, len(m) // 1024, "KB (minified; readable copy in", ro.relative_to(R).as_posix() + ")")
-    for page in ([out] + ([] if (LAB or V2TEST) else [R / "index.html", R / "about.html"])):   # every delivered page stays Latin-1: one character above U+00FF (emoji, curly quote, arrow, ellipsis) makes the browser keep the WHOLE page's text at 2 bytes per character (JS: \\u2019, CSS: \\2019, markup: &#x2019;)
+    for page in ([out] + ([] if LAB else [R / "index.html", R / "about.html"])):   # every delivered page stays Latin-1: one character above U+00FF (emoji, curly quote, arrow, ellipsis) makes the browser keep the WHOLE page's text at 2 bytes per character (JS: \\u2019, CSS: \\2019, markup: &#x2019;)
         bad = sorted({c for c in page.read_text(encoding="utf-8") if ord(c) > 0xFF})
         if bad: sys.exit("%s has characters above U+00FF: %s. Escape them (see the comment in build.py)." % (page.relative_to(R), " ".join("U+%04X" % ord(c) for c in bad[:12])))
     if MIN:
-        mo = R / "dist" / ("lab-min" if LAB else ("v2test-min" if V2TEST else "min")) / "index.html"
+        mo = R / "dist" / ("lab-min" if LAB else "min") / "index.html"
         mo.parent.mkdir(parents=True, exist_ok=True); mo.write_text(m if m is not None else (minify(t) or t), encoding="utf-8")
         print("built", mo.relative_to(R), "(same minified page)")
 

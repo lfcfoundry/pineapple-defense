@@ -138,15 +138,15 @@ function loadAssets() {
 /* ---------- save ---------- */
 var kit = SaveKit.create({ key: 'pd-save', prefix: 'PD1', durable: true,
   schema: { stage: 'int:5', wave: 'int:8', golden: 'int:9999', cheer: 'int:100', cleared: 'int:5', bank: 'int:999999', ach: 'int:1023', au: 'int:1', ar: 'int:3', ap: 'int:2', ac2: 'int:65535', gu: 'int:3', um: 'int:3', ra: 'int:2', run: 'int:99', cd: 'int:1', lm: 'int:3', lh: 'int:1', arc: 'int:2', hc: 'int:1', lt: 'int:1', thr: 'int:99', bs1: 'int:9999', bs2: 'int:9999', bs3: 'int:9999', bs4: 'int:9999', bs5: 'int:9999', rl: 'int:9', tr: 'int:1', sp: 'int:4', bb: 'int:1', bv: 'int:1', hp: 'int:1', fp: 'int:1', ib: 'int:1', tc: 'int:1', sl: 'int:99', sg: 'int:9999', sc: 'int:100', hs: 'int:1', sk: 'int:3', cp: 'int:1', hh: 'int:2', wl: 'int:1', ao: 'int:1', ef: 'int:1', dg: 'int:1', lp: 'int:1', ro: 'int:1' },
-  defaults: { stage: 1, wave: 0, golden: 0, cheer: 100, cleared: 0, bank: 0, ach: 0, au: 0, ar: 0, ap: 0, ac2: 0, gu: 0, um: 0, ra: 0, run: 0, cd: 0, lm: 0, lh: 0, arc: 0, hc: 0, lt: 0, thr: 0, cm: 0, sh: 0, bs1: 0, bs2: 0, bs3: 0, bs4: 0, bs5: 0, rl: 0, tr: 0, sp: 0, bb: 0, bv: 0, hp: 0, fp: 0, ib: 0, tc: 0, sl: 0, sg: 0, sc: 0, hs: 0, sk: 2, sa: 0, cp: 0, hh: 0, wl: 1, ao: 0, ef: 0, dg: 1, lp: 0, ro: 0 } });
+  defaults: { stage: 1, wave: 0, golden: 0, cheer: 100, cleared: 0, bank: 0, ach: 0, au: 0, ar: 0, ap: 0, ac2: 0, gu: 0, um: 0, ra: 0, run: 0, cd: 0, lm: 0, lh: 0, arc: 0, hc: 0, lt: 0, thr: 0, bs1: 0, bs2: 0, bs3: 0, bs4: 0, bs5: 0, rl: 0, tr: 0, sp: 0, bb: 0, bv: 0, hp: 0, fp: 0, ib: 0, tc: 0, sl: 0, sg: 0, sc: 0, hs: 0, sk: 2, sa: 0, cp: 0, hh: 0, wl: 1, ao: 0, ef: 0, dg: 1, lp: 0, ro: 0 } });
 var sv = kit.load() || kit.validate({});
 function normSv() {
 sv.ach = sv.ach | 0; sv.au = sv.au | 0; sv.ar = sv.ar | 0; sv.ap = sv.ap | 0; sv.ac2 = sv.ac2 | 0; sv.gu = sv.gu | 0; sv.um = sv.um | 0; sv.ra = sv.ra | 0; sv.run = sv.run | 0; sv.cd = sv.cd | 0; sv.lm = sv.lm | 0;
   ['rl', 'lh', 'arc', 'hc', 'lt', 'hp', 'fp', 'ib', 'tc', 'sl', 'sg', 'sc', 'hs', 'sk', 'cp', 'hh', 'wl', 'ao', 'ro', 'thr', 'bs1', 'bs2', 'bs3', 'bs4', 'bs5'].forEach(function (k) { sv[k] = sv[k] | 0; });
 }
 normSv();
-var HINT_FLICK = 'Swipe up from the bottom to fire a pineapple!', HINT_TAP = 'Tap where you want to hit!', HINT_HOLD = 'Tap a penguin to fire! Hold to keep firing.';
-function hintSet() { if (typeof elHint === 'undefined' || !elHint || !elHint.lastChild || (typeof K !== 'undefined' && K)) return; HINT_TXT = sv.hp ? HINT_HOLD : sv.cm ? HINT_FLICK : HINT_TAP; elHint.lastChild.textContent = HINT_TXT; }
+var HINT_FLICK = 'Flick up from the bottom toward a penguin!', HINT_TAP = 'Tap a penguin to throw! Hold to keep throwing.';
+function hintSet() { if (typeof elHint === 'undefined' || !elHint || !elHint.lastChild || (typeof K !== 'undefined' && K)) return; HINT_TXT = sv.hp ? HINT_TAP : HINT_FLICK; elHint.lastChild.textContent = HINT_TXT; }
 /* comfort settings travel with the save (and so with the save code) */
 /* Keep the screen awake while you play (WakeKeeper, from JS-modules): only while running, not paused, no card open, not in Battery saver, and not after 60 s without a touch */
 var wk = typeof WakeKeeper === 'object' ? WakeKeeper.create({ idleMs: 60000 }) : null;
@@ -156,7 +156,7 @@ function applyPrefs() { root.setAttribute('data-lh', sv.lh ? '1' : '0'); root.se
 var SPEEDS = [100, 90, 80, 70, 60];
 function spdK() { return SPEEDS[sv.sp | 0] / 100; }   /* the game speed setting (title screen only), 1 to 0.6 */
 function mx(f) { return W * (sv.lh ? 1 - f : f); }
-var AIMW = 0, RESUME_S = 3;   /* no lock-on (v2): a shot goes exactly where you aim */
+var AIMW = 0.4, RESUME_S = 3;
 applyPrefs();
 var btnCont = $('bCont');
 function updateContinue() {
@@ -167,7 +167,7 @@ function updateContinue() {
   $('bRep').disabled = !(sv.cleared >= 1); if (typeof SHOP === 'object') updateGoal();
 }
 updateContinue();
-kit.recover().then(function (n) { if (!n) return; var key; for (key in n) sv[key] = n[key]; normSv(); helperRefund(); applyPrefs(); updateContinue(); });   /* a crash can lose the last minute of localStorage writes; the IndexedDB copy is kept only if it is newer */
+kit.recover().then(function (n) { if (!n) return; var key; for (key in n) sv[key] = n[key]; normSv(); applyPrefs(); updateContinue(); });   /* a crash can lose the last minute of localStorage writes; the IndexedDB copy is kept only if it is newer */
 
 /* ---------- state ---------- */
 var S, penguins, shots, bits, pops, rings, flys, saveT = 0;
@@ -197,7 +197,7 @@ var shown = { wave: '', gold: -1, cheer: -1, ready: -1, left: -1, combo: -1, ban
 var elRaid = $('bRaid'), elRaidN = $('raidN');
 elRaid.addEventListener('click', function () { callRaid(); elRaid.blur(); });
 var elProg = $('prog'), elProgStg = $('progStg'), stgShown = 0, progSeg = Array.prototype.slice.call(elProg.querySelectorAll('.seg')), progKey = '';
-var elBoss = $('bossBar'), elBossFill = $('bossFill'), elLobPick = document.querySelector('.pick[data-t="lobber"]'), elLeft = $('leftTxt'), elAmmo = $('ammoTxt'), elNext = $('ammoLbl'), elCombo = $('comboTxt'), elBank = $('bankTxt'), elCups = $('cupsTxt'), elCred = $('credPill');
+var elBoss = $('bossBar'), elBossFill = $('bossFill'), elLobPick = document.querySelector('.pick[data-t="lobber"]'), elLeft = $('leftTxt'), elCombo = $('comboTxt'), elBank = $('bankTxt'), elCups = $('cupsTxt'), elCred = $('credPill');
 function popcount(n) { var c = 0; while (n) { c += n & 1; n >>= 1; } return c; }
 function setTxt(el, key, v) { if (shown[key] !== v) { shown[key] = v; el.textContent = String(v); } }
 function hud() {
@@ -206,7 +206,7 @@ function hud() {
   var c = Math.round(S.cheer);
   if (c !== shown.cheer) { shown.cheer = c; elCheer.style.transform = 'scaleY(' + (c / 100) + ')'; elCheer.parentNode.setAttribute('data-low', c < 35 ? '1' : '0'); }
   var nl = Math.max(0, S.toSpawn - S.spawned), j; for (j = 0; j < penguins.length; j++) if (penguins[j].st === 'walk') nl++;
-  setTxt(elLeft, 'left', nl); if (CN_ON) { setTxt(elAmmo, 'ammo', S.ammo > 999 ? '\u221e' : S.ammo); setTxt(elNext, 'next', cnNextName()); } setTxt(elCombo, 'combo', S.streak); setTxt(elBank, 'bank', sv.bank); setTxt(elCups, 'cups', cupsText());
+  setTxt(elLeft, 'left', nl); setTxt(elCombo, 'combo', S.streak); setTxt(elBank, 'bank', sv.bank); setTxt(elCups, 'cups', cupsText());
   var rv = sv.ra > 0 ? S.raL * 10 + (S.raid ? 1 : 0) : -1; if (rv !== shown.raid) { shown.raid = rv; elRaid.hidden = rv < 0; if (rv < 0) gameEl.removeAttribute('data-raid'); else gameEl.setAttribute('data-raid', '1'); elRaidN.textContent = String(S.raL); elRaid.disabled = S.raL <= 0 || !!S.raid; }
   var bk = S.inBoss ? S.bossHp + '/' + S.bossMax : '';
   if (bk !== shown.boss) { shown.boss = bk; elBoss.hidden = !S.inBoss; elBossFill.style.transform = 'scaleY(' + (S.inBoss ? S.bossHp / S.bossMax : 0) + ')'; elBoss.style.setProperty('--n', S.bossMax); }
@@ -452,7 +452,7 @@ function resize(noBg) {   /* noBg: the caller starts a stage right after, and st
   DPR = Math.min(window.devicePixelRatio || 1, cap);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   restoreBig();
-  hy = H * 0.47; gy = H * 0.93; FW = W * (CN_ON ? 0.56 : 0.5);
+  hy = H * 0.47; gy = H * 0.93; FW = W * 0.5;
   size0 = Math.min(W * 0.30, H * 0.30);
   if (K) { buildSkeeBg(); sealBg(); } else if (!noBg) buildBg();
 }
@@ -637,7 +637,7 @@ var ACH = [
   { n: 'Coach Champ', d: 'Beat Coach Waddles.' },
   { n: 'Power Pal', d: 'Grab a power-up pineapple.' },
   { n: 'Eagle Eye', d: 'Hit 5 penguins in a row.' },
-  { n: 'Phew!', d: 'Clear a wave with 3 pineapples or fewer left.' },
+  { n: 'Phew!', d: 'Clear a wave when the cheer bar is low.' },
   { n: 'Spotless Stand', d: 'Win a stage without one single bump.' }
 ];
 var PU = {
@@ -681,7 +681,7 @@ function updateTable(dt) {
     if (S.puT <= 0) {
       var k;
       if (S.cheer < 45 && S.lastPu !== 'ph') k = 'ph';
-      else do { k = PU_KEYS[Math.floor(Math.random() * 4)]; } while (k === S.lastPu || (CN_ON && k === 'ph'));   /* v2: no cheer to fill */
+      else do { k = PU_KEYS[Math.floor(Math.random() * 4)]; } while (k === S.lastPu);
       spawnPU(k); S.puT = 14 + Math.random() * 8;
     }
   }
@@ -727,7 +727,7 @@ function rsg() { return !demo && (S.mode === 'bossIntro' || !!(S.boss && S.boss.
 function helpOn() { return (S.pt || !!demo) && !rsg(); }
 function updateAuto(dt) {
   var au = S.au, ta = 0;
-  if (!sv.au || CN_ON) return;
+  if (!sv.au) return;
   if (helpOn() && (S.mode === 'run' || S.mode === 'boss')) {
     au.cd -= dt; autoPick();
     if (au.tgt && au.cd <= 0) { autoFire(au.tgt); au.cd = autoInt(); au.tgt = null; autoPick(); }
@@ -738,7 +738,7 @@ function updateAuto(dt) {
 /* a faint dotted line along the flick while dragging: always, never, or just for the first five throws */
 function drawAimArc() {
   if (!drag || K || S.paused || S.over || S.rc > 0) return;
-  var m = sv.arc | 0; if (CN_ON || m === 2 || (m === 0 && sv.thr >= 5)) return;
+  var m = sv.arc | 0; if (m === 2 || (m === 0 && sv.thr >= 5)) return;
   var cu = drag.pts[drag.pts.length - 1], dx = cu.x - drag.sx, dy = cu.y - drag.sy, l = Math.hypot(dx, dy);
   if (l < 0.02 * Math.min(W, H) || dy > -2) return;
   var po = pouchPos(), ux = dx / l, uy = dy / l, L = H * 0.34, n = 9, i, t, rr = Math.max(2.6, W * 0.009);
@@ -757,7 +757,7 @@ function drawResume() {
   ctx.strokeText('Get ready!', 0, fs * 0.62); ctx.fillText('Get ready!', 0, fs * 0.62); ctx.restore();
 }
 function drawAutoMark() {
-  var au = S.au; if (!sv.au || CN_ON || !au.tgt || S.over || !helpOn()) return;
+  var au = S.au; if (!sv.au || !au.tgt || S.over || !helpOn()) return;
   var c = penCenter(au.tgt), t = calm ? 0 : S.t, r = Math.max(13, c.s * 0.11), x = c.x, y = c.y - c.s * 0.62 - Math.abs(Math.sin(t * 4)) * c.s * 0.04, ready = 1 - Math.max(0, au.cd) / autoInt();
   ctx.save(); ctx.lineCap = 'round';
   ctx.strokeStyle = 'rgba(22,120,122,.9)'; ctx.lineWidth = Math.max(2.5, r * 0.22); ctx.setLineDash([r * 0.6, r * 0.5]); ctx.lineDashOffset = -t * 14;
@@ -784,22 +784,20 @@ function beginWave(n) {
 }
 function spawn() {
   var w = effW(), lane;
-  do { lane = Math.floor(Math.random() * (CN_ON ? 7 : 5)); } while (lane === S.lastLane);
+  do { lane = Math.floor(Math.random() * 5); } while (lane === S.lastLane);
   S.lastLane = lane;
   var pAd = w < 3 ? 0 : Math.min(0.5, 0.12 * (w - 2));
   var kind = Math.random() < pAd ? 'ad' : 'rh';
   var base = 0.07 + 0.006 * w;
-  var sx0 = (CN_ON ? (lane - 3) * 0.28 : (lane - 2) * 0.4) + (Math.random() - 0.5) * 0.06;
+  var sx0 = (lane - 2) * 0.4 + (Math.random() - 0.5) * 0.06;
   penguins.push({ id: ++S.id, kind: kind, xn: sx0, x0: sx0, p: 0.05, v: base * (kind === 'ad' ? 1.3 : 1),
     st: 'walk', t: 0, mood: 'happy', ph: Math.random() * 6, av: 0, base: base, hp: 1, ev: 0, side: Math.random() < 0.5 ? -1 : 1, hat: false, puff: 0, a: 1, gear: rollGear() });
-  S.spawned++; S.tot = (S.tot | 0) + 1;
+  S.spawned++;
 }
 function bump(pg) {
   if (umbrellaSave(pg)) return;
   pg.st = 'bump'; pg.t = 0; pg.mood = 'pout'; pg.p = 0.95;
-  S.wob = 1; S.bumps++; S.allBumps++;
-  if (CN_ON) return;   /* v2: a penguin that reaches the stand just bounces off; nothing is lost */
-  S.cheer = Math.max(0, S.cheer - 12);
+  S.wob = 1; S.bumps++; S.allBumps++; S.cheer = Math.max(0, S.cheer - 12);
   if (S.cheer <= 0) endStage(false);
 }
 function hitPenguin(pg, x, y) {
@@ -811,7 +809,7 @@ function hitPenguin(pg, x, y) {
     popText(x, y - psz(pg.p) * 0.3, pg.kind === 'mc' ? 'Clang!' : 'Tough one!', pg.kind === 'mc' ? '#1d7fa8' : '#7a3a9a', 0); return;
   }
   pg.ev = 0; stopHit(pg, 0.05); shakeAdd(0.14);
-  pg.st = 'hit'; pg.t = 0; pg.mood = 'wow'; pg.hat = true; S.kos = (S.kos | 0) + 1;
+  pg.st = 'hit'; pg.t = 0; pg.mood = 'wow'; pg.hat = true;
   reward(PAY[pg.kind] || 1, x, y, pg.kind === 'rh' ? 0 : 1);
   S.cheer = Math.min(100, S.cheer + 2);
   burst(x, y, 12, PINE_COL);
@@ -878,12 +876,6 @@ function throwAt(ox, oy, dx, dy, spd, tapPoint, want) {
   if (!S.pt) { S.pt = true; S.au.cd = Math.max(S.au.cd, 0.45); S.lm.cd = Math.max(S.lm.cd, 0.7); }   /* the helpers wait one beat after the player's first throw */
   var ty = effType(), len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
   if (ty.img !== 'pa') S.fancy = 1;
-  if (CN_ON) {   /* v2: the physics cannon replaces the lobbed arc */
-    if (S.ammo <= 0) return; S.ammo--;
-    var cdc = S.fx.zip > 0 ? 0.15 : CN_CD;
-    S.cd = cdc; S.cdMax = cdc; S.thrown = true; award(0); if (sv.thr < 99) { sv.thr++; if (sv.thr <= 6) saveSoon(); } elHint.hidden = true;
-    cnFire(ox, oy, dx, dy, ty, cnNext(), tapPoint); S.used = (S.used | 0) + 1; return;
-  }
   var best = null, bs = 1e9, ttf = 0.6, list = targets(), i;
   for (i = 0; i < list.length; i++) {
     var pg = list[i], c = penCenter(pg), wx = c.x - ox, wy = c.y - oy, t = wx * dx + wy * dy;
@@ -975,9 +967,8 @@ function updateShot(s, dt) {
 /* ---------- stage flow ---------- */
 function startStage(from) {
   var st = from && from.stage >= 1 && from.stage <= NSTAGES ? from.stage : 1;
-  newState(); cnReset(); S.stage = st; document.documentElement.setAttribute('data-st', String(st)); buildBg(); bgNext = null; bgJob++; S.replay = !!(from && from.replay); if (!demo) lastBuy = null;
+  newState(); S.stage = st; document.documentElement.setAttribute('data-st', String(st)); buildBg(); bgNext = null; bgJob++; S.replay = !!(from && from.replay); if (!demo) lastBuy = null;
   S.t = 0;
-  if (CN_ON) cnPool(st);
   elBanner.hidden = true;
   elHint.hidden = !!(from && (from.wave > 0 || from.stage > 1));
   if (from) { S.golden = from.golden; S.cheer = Math.max(60, from.cheer); }
@@ -1041,27 +1032,26 @@ function endStage(win) {
   if (win) {
     burst(W / 2, H * 0.3, 60, PINE_COL.concat(['#ff6f86', '#8fc6e4']));
     if (S.allBumps === 0) award(9);
-    var starTxt = CN_ON ? cnStars() : '';
     var st = S.stage, last = st >= NSTAGES, CH = CHAMP[st], more = S.replay ? '' : extrasWin(st, last);
     if (S.tro) collectTro(true);
     while (S.tq.length) { S.tro = { id: S.tq.shift(), t: 0 }; collectTro(true); }
     sv['bs' + st] = Math.max(sv['bs' + st] | 0, Math.min(9999, S.golden));
     if (S.replay) {
-      kit.save(sv); showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples (your best here: ' + sv['bs' + st] + '). Your saved game is safe.', 'Play it again', function () { startStage({ stage: st, wave: 0, golden: 0, cheer: 100, replay: true }); run(); }, 'Title');
+      kit.save(sv); showCard('Stage ' + st + ' clear!', CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples (your best here: ' + sv['bs' + st] + '). Your saved game is safe.', 'Play it again', function () { startStage({ stage: st, wave: 0, golden: 0, cheer: 100, replay: true }); run(); }, 'Title');
       return;
     }
     sv.sl = 0; sv.golden = 0; sv.wave = 0; sv.cheer = 100; sv.cleared = Math.max(sv.cleared, st); sv.stage = last ? 1 : st + 1;
     kit.save(sv); updateContinue();
-    if (last) runEndText = 'Hooray! ' + starTxt + CH.n + ' is happy and you cleared every stage! You got ' + S.golden + ' Golden Pineapples.' + more + ' Keep your upgrades and credits and play again, or start fresh?';
+    if (last) runEndText = 'Hooray! ' + CH.n + ' is happy and you cleared every stage! You got ' + S.golden + ' Golden Pineapples.' + more + ' Keep your upgrades and credits and play again, or start fresh?';
     if (!last) prebuildBg(st + 1);
     if (last) runEndCard();
-    else if (st === NSTAGES - 1 && rollsLeft() > 0) showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Bonus game time: Pineapple Roll!', 'Roll for bonus credits', function () { startSkee(true); }, 'Skip to stage ' + (st + 1), function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
-    else showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Next up: ' + STAGES[st + 1].title.replace('\n', ' ') + '.', 'Next stage', function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
+    else if (st === NSTAGES - 1 && rollsLeft() > 0) showCard('Stage ' + st + ' clear!', CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Bonus game time: Pineapple Roll!', 'Roll for bonus credits', function () { startSkee(true); }, 'Skip to stage ' + (st + 1), function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
+    else showCard('Stage ' + st + ' clear!', CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Next up: ' + STAGES[st + 1].title.replace('\n', ' ') + '.', 'Next stage', function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
   } else {
     var lk = S.stage + ':' + (S.inBoss ? 'b' : S.wave); lossN = lk === lossKey ? lossN + 1 : 1; lossKey = lk;
     if (lossN >= 2 && !sv.ao && !S.replay && !littleOn()) {   /* the same wave twice: offer help once, as a choice, never again */
       sv.ao = 1; kit.save(sv);
-      showCard('Oh no!', 'That wave is a tricky one! Want a little help? It turns on tap or hold to throw, large buttons, larger text and an early tap helper. You can undo it any time in Settings.', 'Yes, a little help', function () { applyLittle(); retryWave(); }, 'No thanks, try again', retryWave, 'Title', toTitle);
+      showCard('Oh no!', 'That wave is a tricky one! Want a little help? It turns on tap or hold to throw, large buttons, larger text and an early flick helper. You can undo it any time in Settings.', 'Yes, a little help', function () { applyLittle(); retryWave(); }, 'No thanks, try again', retryWave, 'Title', toTitle);
     } else showCard('Oh no!', 'The penguins got too close to your fruit stand. Let us try this wave again!', 'Try again', retryWave);
   }
 }
@@ -1071,7 +1061,7 @@ function waveClear() {
   lossN = 0;
   S.mode = 'clear'; S.modeT = 0; S.fish = [];
   if (S.bumps === 0) award(3);
-  if (S.cheer < 30 || (CN_ON && S.ammo <= 3)) award(8);
+  if (S.cheer < 30) award(8);
   S.cheer = Math.min(100, S.cheer + 15);
   earn(S.bumps === 0 ? 10 : 5);
   banner(S.bumps === 0 ? 'Perfect wave!' : 'Wave clear!', seen() ? 900 : 1300);
@@ -1081,7 +1071,6 @@ function waveClear() {
 /* ---------- boss: Coach Waddles ---------- */
 function startBoss() {
   var CH = CHAMP[S.stage];
-  if (CN_ON) cnBossPocket();
   S.inBoss = true; S.mode = 'bossIntro'; S.modeT = 0; S.bossHp = CH.hp; S.bossMax = CH.hp; S.boss = null; S.spawnT = 2.5; S.wave = NWAVES; S.pt = false;
   banner(CH.rank + ' Champion\n' + CH.n.replace('Grand Champion ', '') + '!', 2300);
 }
@@ -1167,14 +1156,12 @@ function update(dt) {
   S.t += dt; S.cd = Math.max(0, S.cd - dt);
   if (S.buf) { var bf = S.buf; S.buf = null; if (S.cd <= 0 && S.t - bf.t < 0.4) throwAt.apply(null, bf.a); else if (S.cd > 0 && S.t - bf.t < 0.4) S.buf = bf; } S.wob = Math.max(0, S.wob - dt * 1.6);
   var i, ta = 0;
-  if (CN_ON) ta = S.cnA || 0;   /* the cannon stays pointed where it last fired */
-  else if (drag) { var cu = drag.pts[drag.pts.length - 1], ddx = cu.x - drag.sx, ddy = cu.y - drag.sy; if (Math.hypot(ddx, ddy) > 0.02 * Math.min(W, H)) ta = Math.max(-AUTO_TURN, Math.min(AUTO_TURN, Math.atan2(ddx, -ddy) * 0.3)); }   /* the main sling only tilts a few degrees, like the helpers */
+  if (drag) { var cu = drag.pts[drag.pts.length - 1], ddx = cu.x - drag.sx, ddy = cu.y - drag.sy; if (Math.hypot(ddx, ddy) > 0.02 * Math.min(W, H)) ta = Math.max(-AUTO_TURN, Math.min(AUTO_TURN, Math.atan2(ddx, -ddy) * 0.3)); }   /* the main sling only tilts a few degrees, like the helpers */
   S.sa += (ta - S.sa) * Math.min(1, dt * 14);
   fxUpdate(dt);
   if (S.over) return;
   updateTable(dt); updateAuto(dt); updateLime(dt); updateFish(dt); updateGulls(dt); updateUmb(dt); updateRaid(dt);
   for (i = shots.length - 1; i >= 0; i--) { updateShot(shots[i], dt); if (shots[i].dead) shots.splice(i, 1); }
-  cnStep(dt);
   S.modeT += dt;
   if (S.mode === 'intro' && S.modeT > (seen() ? 0.6 : 1.2)) { S.mode = 'run'; S.modeT = 0; }
   if (S.mode === 'run') {
@@ -1367,16 +1354,16 @@ function drawStand() {
   var h = H * 0.12, y0 = H - h, off = calm ? 0 : Math.sin(S.t * 46) * 12 * S.wob * S.wob, sl = standLayer(h, y0);
   ctx.save(); ctx.translate(off, 0);
   ctx.drawImage(sl, -40, y0 - h * 0.05, sl.width / DPR, sl.height / DPR);
-  if (!K) { if (CN_ON) drawCannon(cnGeom(), S.sa || 0, 1 - Math.max(0, S.cd) / (S.cdMax || COOLDOWN), effType()); else drawSling(slingGeom(), S.sa || 0, 1 - Math.max(0, S.cd) / (S.cdMax || COOLDOWN), effType()); }
-  if (sv.au && !K && !CN_ON) drawSling(autoGeom(), S.au.a, 1 - Math.max(0, S.au.cd) / autoInt(), autoType(), '#16787a', '#3fc1b8');
-  if (sv.lm && !K && !CN_ON) drawSling(limeGeom(), S.lm.a, limeReady(), limeTy(), '#1f6a0f', '#7ccf2f', SLP_GR);
+  if (!K) drawSling(slingGeom(), S.sa || 0, 1 - Math.max(0, S.cd) / (S.cdMax || COOLDOWN), effType());
+  if (sv.au && !K) drawSling(autoGeom(), S.au.a, 1 - Math.max(0, S.au.cd) / autoInt(), autoType(), '#16787a', '#3fc1b8');
+  if (sv.lm && !K) drawSling(limeGeom(), S.lm.a, limeReady(), limeTy(), '#1f6a0f', '#7ccf2f', SLP_GR);
   ctx.restore();
 }
 
 /* the slingshot on the table: one pineapple, primed in the pouch */
 function slingGeom() { var h = H * 0.12, f = Math.min(H * 0.22, W * 0.36); return { x: W / 2, base: H - h + h * 0.06, f: f, ps: f * 0.62 }; }
 function autoGeom() { var s = slingGeom(); return { x: mx(0.71), base: s.base, f: s.f * 0.58, ps: s.f * 0.58 * 0.62 }; }
-function pouchPos(g, ang) { if (CN_ON && !g) return cnMuzzle(S.sa || 0); var s = g || slingGeom(), y0 = s.base - s.f * 0.5 - s.ps * 0.92 * 0.38, a = g ? ang : (S.sa || 0); return { x: s.x + (s.base - y0) * Math.sin(a), y: s.base - (s.base - y0) * Math.cos(a) }; }
+function pouchPos(g, ang) { var s = g || slingGeom(), y0 = s.base - s.f * 0.5 - s.ps * 0.92 * 0.38, a = g ? ang : (S.sa || 0); return { x: s.x + (s.base - y0) * Math.sin(a), y: s.base - (s.base - y0) * Math.cos(a) }; }
 var SLP_BR = { o: '#3a2010', b: '#8a5428', l: '#b97a3c', h: 'rgba(255,232,180,.7)', g1: '#4a2a18', g2: '#7a4a2a', g3: '#2f180c', k1: '#d49a58', k2: '#6e421c', p1: '#a86f44', p2: '#7a4a2a', p3: '#4e2e18' },
   SLP_GR = { o: '#12380a', b: '#3d8f1c', l: '#8fd83e', h: 'rgba(236,255,190,.8)', g1: '#1d4f0e', g2: '#3a8a1a', g3: '#0f3406', k1: '#c8f27a', k2: '#2f7a12', p1: '#7cc23a', p2: '#4a9a22', p3: '#276b10' }, slP = SLP_BR;
 function wood(x1, y1, x2, y2, w, grip) {
@@ -1692,7 +1679,6 @@ function draw() {
   drawAutoMark(); drawDangerEdge();
   drawStand(); drawTable(); drawUmbrellas();
   for (i = 0; i < shots.length; i++) drawShot(shots[i]);
-  cnDraw();
   drawMissiles(); drawAtmosTop(S.t); drawAimArc();
   drawFx(drawParticles()); drawGulls(); drawRaid(); drawCall();
   if (S.gl > 0) { ctx.fillStyle = 'rgba(255,226,120,' + (S.gl * 0.22) + ')'; ctx.fillRect(0, 0, W, H); }
@@ -1701,7 +1687,7 @@ function draw() {
 }
 
 /* ---------- bonus game: a long lane, a hop, and a small 35 degree board of raised rings ---------- */
-var K = null, skBg = null, HINT_TXT = sv.hp ? HINT_HOLD : sv.cm ? HINT_FLICK : HINT_TAP;
+var K = null, skBg = null, HINT_TXT = sv.hp ? HINT_TAP : HINT_FLICK;
 /* world units: the board is 2 wide (u in -1..1); v runs up the incline from its front edge (v=0); the lane is below zero and the hop sits at SK_HUMP */
 var SK_BALLS = 9, SK_RIM = 0.7, SK_WALL = 1.65, SK_G = 10, SK_KZ = 0.7, SK_INC = 35, SK_RB = 0.09, SK_DIN = 1.25, SK_ZC = 0.12;
 var SK_V0 = -2.2, SK_HUMP = -0.2, SK_VMAX = 2.0, SK_K = 0.12, SK_RAT = 0.75, SK_LIFT = 0.55, SK_LFR = 0.5, SK_AIM = 0.3, SK_FL0 = 2.0, SK_FL1 = 2.9, SK_GV = -0.1, SK_DRN = 0.9, SK_TS = 1.7, SK_LIP = 1.3, SK_RC = 0.085, SK_RIME = 0.62;   /* the inner lip of a ring is 1.3x the drawn hole; SK_RC is the contact radius the ball rolls on the rim with; SK_RIME is the rim bounciness */
@@ -2388,10 +2374,6 @@ cv.addEventListener('pointerdown', function (e) {
   var p = rel(e);
   if (tableHit(p) || zoneHit(p) || sceneTap(p)) { e.preventDefault(); return; }
   if (sv.hp && !K) { var hpg = penAt(p); if (hpg) { hold = { id: e.pointerId, pg: hpg }; e.preventDefault(); holdTick(); return; } }
-  if (CN_ON && !K) {   /* v2: Tap fires at once at the spot; Swipe fires once the swipe has moved 4 percent of the screen up (nothing about its speed or length matters) */
-    if (sv.cm) { if (p.y >= H * 0.55) drag = { id: e.pointerId, sx: p.x, sy: p.y, t0: p.t, pts: [p], fired: false }; } else cnTap(p);
-    e.preventDefault(); return;
-  }
   drag = { id: e.pointerId, sx: p.x, sy: p.y, t0: p.t, pts: [p] };
   e.preventDefault();
 });
@@ -2444,7 +2426,7 @@ function hsFire(t) {
 }
 function hoverFlick(e) {
   if (K) { hoverRoll(e); return; }
-  if (CN_ON || e.pointerType === 'touch' || e.buttons !== 0 || S.over || S.paused || S.cd > 0 || S.rc > 0) { hov.length = 0; return; }
+  if (e.pointerType === 'touch' || e.buttons !== 0 || S.over || S.paused || S.cd > 0 || S.rc > 0) { hov.length = 0; return; }
   var p = rel(e); hov.push(p);
   while (hov.length && p.t - hov[0].t > 150) hov.shift();
   if (p.t < hovLock || hov.length < 3) return;
@@ -2458,7 +2440,6 @@ cv.addEventListener('pointermove', function (e) {
   if (!S) return;
   if (!drag) { hoverFlick(e); return; }
   if (e.pointerId !== drag.id) return;
-  if (CN_ON && !K) { if (!drag.fired) { var mp = rel(e); if (drag.sy - mp.y >= H * 0.04) { drag.fired = true; cnSwipe(mp, drag); } } return; }
   if (sv.cp && e.getCoalescedEvents) { var ce = e.getCoalescedEvents(), cj; for (cj = 0; cj < ce.length; cj++) drag.pts.push(rel(ce[cj])); if (!ce.length) drag.pts.push(rel(e)); }   /* smoother flick speed: every sample the device reports */
   else drag.pts.push(rel(e));
   while (drag.pts.length > (K ? 48 : sv.cp ? 40 : 10)) drag.pts.shift();
@@ -2469,7 +2450,6 @@ cv.addEventListener('pointerup', function (e) {
   if (hold && e.pointerId === hold.id) { hold = null; return; }
   if (!drag || e.pointerId !== drag.id) return;
   var d = drag; drag = null;
-  if (CN_ON && !K) return;   /* the swipe already fired on the way up */
   var end = rel(e), vx = end.x - d.sx, vy = end.y - d.sy, len = Math.hypot(vx, vy), m = Math.min(W, H);
   var po = pouchPos(), oy = po.y, ox;
   if (len < TAP_MIN * m) return;   // flick only: a plain tap does nothing
@@ -2590,9 +2570,9 @@ if (location.hash !== '#qa' && typeof TabGuard === 'object') tg = TabGuard.start
 /* ---------- the first-load tour: five short picture cards for kids; shown once, with a big Skip and a replay in How to play ---------- */
 var TOUR = [
   { t: 'Welcome!', s: '<use href="#lp-art" x="-6" y="14" width="96" height="96"/><use href="#lr-art" x="150" y="14" width="96" height="96"/><path d="M118 40l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#ffd23f" stroke="#a8700f" stroke-width="2" stroke-linejoin="round" class="tw"/>', x: 'The penguins are jealous of your pineapples! Help keep your fruit stand safe.' },
-  { t: 'Tap to fire', s: '<use href="#lr-art" x="104" y="2" width="64" height="64"/><path d="M136 118V74" stroke="#fff" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9"/><use href="#lp-art" x="108" y="104" width="56" height="56"/><use href="#lp-art" x="108" y="104" width="56" height="56" class="tf"/><g class="th"><circle cx="136" cy="140" r="13" fill="#fff" opacity=".9" stroke="#a8700f" stroke-width="3"/><circle cx="136" cy="140" r="5" fill="#ffb347"/></g>', x: 'Tap where you want to hit, and the pineapple cannon turns and fires there. Whoosh!' },
+  { t: 'Flick to throw', s: '<use href="#lr-art" x="104" y="2" width="64" height="64"/><path d="M136 118V74" stroke="#fff" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9"/><use href="#lp-art" x="108" y="104" width="56" height="56"/><use href="#lp-art" x="108" y="104" width="56" height="56" class="tf"/><g class="th"><circle cx="136" cy="140" r="13" fill="#fff" opacity=".9" stroke="#a8700f" stroke-width="3"/><circle cx="136" cy="140" r="5" fill="#ffb347"/></g>', x: 'Swipe your finger up from the bottom, toward a penguin. Whoosh!' },
   { t: 'Bonk a penguin!', s: '<use href="#lr-art" x="130" y="40" width="80" height="80" class="tb"/><use href="#lp-art" x="44" y="22" width="56" height="56" class="tf2"/><path d="M114 40l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#ffd23f" stroke="#a8700f" stroke-width="2" stroke-linejoin="round"/><g transform="translate(36 100)"><use href="#iu-ap" width="40" height="40"/><text x="48" y="28" font-size="22" font-weight="800" fill="#7a3a05" font-family="inherit">+3</text></g>', x: 'Hit a penguin and it slides home in a pineapple hat. You win Golden Pineapples to spend in the Shop!' },
-  { t: 'Every pineapple counts', s: '<use href="#lp-art" x="30" y="34" width="64" height="64"/><rect x="110" y="48" width="112" height="30" rx="15" fill="#f3e6c8" stroke="#a8700f" stroke-width="3"/><rect x="114" y="52" width="76" height="22" rx="11" fill="#3fbf68" class="tc"/><use href="#lr-art" x="186" y="92" width="48" height="48"/>', x: 'Each stage gives you a set number of pineapples, so pick your spots. Spares turn into Golden Pineapples!' },
+  { t: 'Keep the cheer up', s: '<use href="#ic-heart" x="30" y="34" width="64" height="64"/><rect x="110" y="48" width="112" height="30" rx="15" fill="#f3e6c8" stroke="#a8700f" stroke-width="3"/><rect x="114" y="52" width="76" height="22" rx="11" fill="#3fbf68" class="tc"/><use href="#lr-art" x="186" y="92" width="48" height="48"/>', x: 'If a penguin reaches your fruit stand, the Cheer bar drops. Stop them before they get there!' },
   { t: 'Waves and Champions', s: '<g transform="translate(10 20)"><rect x="0" y="10" width="34" height="14" rx="7" fill="#3fbf68"/><rect x="38" y="10" width="34" height="14" rx="7" fill="#3fbf68"/><rect x="76" y="10" width="34" height="14" rx="7" fill="#3fbf68"/><rect x="114" y="10" width="34" height="14" rx="7" fill="#e3d3ac"/><rect x="152" y="10" width="34" height="14" rx="7" fill="#e3d3ac"/></g><use href="#ic-medal" x="205" y="26" width="30" height="30"/><use href="#iu-pz" x="50" y="68" width="48" height="48"/><use href="#ia-9" x="106" y="72" width="44" height="44"/><use href="#iu-ra" x="160" y="68" width="48" height="48"/>', x: 'Win 5 waves, then beat the Champion. Tap pickups and surprises for a little help!' }
 ];
 var tourI = 0, tourOpen = false;
@@ -2610,11 +2590,11 @@ function tourShow() {
 }
 var tourFirst = false;
 function throwChoice() {
-  var body = $('cardBody'); $('cardTitle').textContent = 'How do you want to fire?';
-  body.innerHTML = '<div class="tch"><button class="tchoice" id="tcFlick" type="button"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M26 70C22 50 30 30 52 14" fill="none" stroke="#2c8a49" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 13"/><path d="M40 12l16 0-2 16" fill="none" stroke="#2c8a49" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="68" r="9" fill="#ffd23f" stroke="#a8700f" stroke-width="3"/></svg><b>Swipe</b><small>Swipe up to fire</small></button>' +
-    '<button class="tchoice" id="tcTap" type="button"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#ffb23e" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="40" cy="40" r="15" fill="#ffd23f" stroke="#a8700f" stroke-width="3"/><circle cx="40" cy="40" r="5" fill="#a8700f"/></svg><b>Tap</b><small>Tap where you want to hit</small></button></div><p class="tchn">You can change this later in Settings.</p>';
-  function pick(cm) { sv.cm = cm; sv.tc = 1; kit.save(sv); applyPrefs(); $('cardOk').click(); }
-  $('tcFlick').onclick = function () { pick(1); }; $('tcTap').onclick = function () { pick(0); };
+  var body = $('cardBody'); $('cardTitle').textContent = 'How do you want to throw?';
+  body.innerHTML = '<div class="tch"><button class="tchoice" id="tcFlick" type="button"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M26 70C22 50 30 30 52 14" fill="none" stroke="#2c8a49" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 13"/><path d="M40 12l16 0-2 16" fill="none" stroke="#2c8a49" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="68" r="9" fill="#ffd23f" stroke="#a8700f" stroke-width="3"/></svg><b>Flick</b><small>Swipe up toward a penguin</small></button>' +
+    '<button class="tchoice" id="tcTap" type="button"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="#ffb23e" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/><circle cx="40" cy="40" r="15" fill="#ffd23f" stroke="#a8700f" stroke-width="3"/><circle cx="40" cy="40" r="5" fill="#a8700f"/></svg><b>Tap</b><small>Tap or hold on a penguin</small></button></div><p class="tchn">You can change this later in Settings.</p>';
+  function pick(hp) { sv.hp = hp; sv.tc = 1; kit.save(sv); applyPrefs(); $('cardOk').click(); }
+  $('tcFlick').onclick = function () { pick(0); }; $('tcTap').onclick = function () { pick(1); };
   $('cw').hidden = false; document.documentElement.setAttribute('data-dlg', '1'); $('tcTap').focus();
 }
 function tourStart(first) {
@@ -2643,17 +2623,17 @@ function wireComfort($b) {
   function row(id, text, on) { var b = $b(id); if (!b) return; b.querySelector('.st').textContent = text; if (on !== undefined) b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   function paint() {
     if (!$b('cmCalm')) return;   /* the card was closed before the delayed repaint ran */
-    row('cmSp', SPEEDS[sv.sp | 0] + '%'); row('cmLh', sv.lh ? 'On' : 'Off', sv.lh); 
+    row('cmSp', SPEEDS[sv.sp | 0] + '%'); row('cmLh', sv.lh ? 'On' : 'Off', sv.lh); row('cmArc', ARC[sv.arc]);
     row('cmHc', sv.hc ? 'On' : 'Off', sv.hc); row('cmLt', sv.lt ? 'On' : 'Off', sv.lt); row('cmRo', sv.ro ? 'On' : 'Off', sv.ro); row('cmBig', sv.bb ? 'On' : 'Off', sv.bb);
-    var c = root.getAttribute('data-calm') === '1'; row('cmCalm', c ? 'On' : 'Off', c); row('cmSave', sv.bv ? 'On' : 'Off', sv.bv); row('cmHold', sv.hp ? 'On' : 'Off', sv.hp); row('cmCm', sv.cm ? 'Swipe' : 'Tap', sv.cm); row('cmBuf', sv.ib ? 'On' : 'Off', sv.ib); row('cmWake', sv.wl && !sv.bv ? 'On' : 'Off', sv.wl); row('cmLittle', littleOn() ? 'On' : 'Off', littleOn()); row('cmHs', sv.hs ? 'On' : 'Off', sv.hs); row('cmSk', SHAKE[sv.sk]); row('cmCp', sv.cp ? 'On' : 'Off', sv.cp); row('cmFps', sv.fp ? 'On' : 'Off', sv.fp); row('cmEf', sv.ef ? 'On' : 'Off', sv.ef); row('cmDg', sv.dg ? 'On' : 'Off', sv.dg);
+    var c = root.getAttribute('data-calm') === '1'; row('cmCalm', c ? 'On' : 'Off', c); row('cmSave', sv.bv ? 'On' : 'Off', sv.bv); row('cmHold', sv.hp ? 'On' : 'Off', sv.hp); row('cmBuf', sv.ib ? 'On' : 'Off', sv.ib); row('cmWake', sv.wl && !sv.bv ? 'On' : 'Off', sv.wl); row('cmLittle', littleOn() ? 'On' : 'Off', littleOn()); row('cmHs', sv.hs ? 'On' : 'Off', sv.hs); row('cmSk', SHAKE[sv.sk]); row('cmCp', sv.cp ? 'On' : 'Off', sv.cp); row('cmFps', sv.fp ? 'On' : 'Off', sv.fp); row('cmEf', sv.ef ? 'On' : 'Off', sv.ef); row('cmDg', sv.dg ? 'On' : 'Off', sv.dg);
     $b('cmFull').hidden = !fs; row('cmFull', document.fullscreenElement ? 'On' : 'Off', !!document.fullscreenElement);
   }
   function bind(id, fn) { $b(id).addEventListener('click', function () { fn(); applyPrefs(); kit.save(sv); paint(); }); }
-  bind('cmSp', function () { sv.sp = ((sv.sp | 0) + 1) % SPEEDS.length; }); bind('cmLh', function () { sv.lh = sv.lh ? 0 : 1; });
+  bind('cmSp', function () { sv.sp = ((sv.sp | 0) + 1) % SPEEDS.length; }); bind('cmLh', function () { sv.lh = sv.lh ? 0 : 1; }); bind('cmArc', function () { sv.arc = (sv.arc + 1) % 3; if (sv.arc === 0) sv.thr = 0; });
   bind('cmHc', function () { sv.hc = sv.hc ? 0 : 1; }); bind('cmLt', function () { sv.lt = sv.lt ? 0 : 1; }); bind('cmRo', function () { sv.ro = sv.ro ? 0 : 1; }); bind('cmBig', function () { sv.bb = sv.bb ? 0 : 1; }); bind('cmSave', function () { sv.bv = sv.bv ? 0 : 1; mkGov(dprStep); }); bind('cmHold', function () { sv.hp = sv.hp ? 0 : 1; sv.tc = 1; }); bind('cmBuf', function () { sv.ib = sv.ib ? 0 : 1; });
   bind('cmLittle', function () { var k; if (littleOn()) { var p = littlePrev || { hp: 0, bb: 0, lt: 0, ib: 0 }; for (k in LITTLE) sv[k] = p[k]; littlePrev = null; } else { littlePrev = {}; for (k in LITTLE) { littlePrev[k] = sv[k]; sv[k] = LITTLE[k]; } sv.tc = 1; } });   /* same values as applyLittle(), without the toast */
   bind('cmWake', function () { sv.wl = sv.wl ? 0 : 1; });
-  bind('cmHs', function () { sv.hs = sv.hs ? 0 : 1; }); bind('cmSk', function () { sv.sk = (sv.sk + 1) % 4; }); bind('cmCm', function () { sv.cm = sv.cm ? 0 : 1; }); bind('cmEf', function () { sv.ef = sv.ef ? 0 : 1; }); bind('cmDg', function () { sv.dg = sv.dg ? 0 : 1; });
+  bind('cmHs', function () { sv.hs = sv.hs ? 0 : 1; }); bind('cmSk', function () { sv.sk = (sv.sk + 1) % 4; }); bind('cmCp', function () { sv.cp = sv.cp ? 0 : 1; }); bind('cmEf', function () { sv.ef = sv.ef ? 0 : 1; }); bind('cmDg', function () { sv.dg = sv.dg ? 0 : 1; });
   $b('cmGrown').addEventListener('click', function () { $('cardBody').replaceChildren($('t-grown').content.cloneNode(true)); $('cardTitle').textContent = 'For grown-ups'; }); bind('cmFps', function () { sv.fp = sv.fp ? 0 : 1; });
   $b('cmCalm').addEventListener('click', function () { $('bCalm').click(); paint(); });
   $b('cmFull').addEventListener('click', function () { try { var fp = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (fp && fp.catch) fp.catch(function () {}); } catch (e) {}   /* the browser may refuse (not a real tap, or a framed page): it answers with a rejected promise */ setTimeout(paint, 300); });
@@ -2720,7 +2700,7 @@ var SHOP = {
   cost: { au: 40, ar: [50, 80, 120], ap: [60, 100], gu: [60, 100, 150], um: [50, 80, 120], ra: [250, 400] },
   pine: ['Classic pineapples (free)', 'Lobber pineapples: splashy, slower, 2 each', 'Mega pineapples: super splash, slowest, 3 each']
 };
-var SHOP_IC = { 'Auto Slingshot': 'au', 'Faster Fling': 'ar', 'Better Pineapples': 'ap', 'Lime Launcher': 'lm', 'More Limes': 'lm2', 'Lots of Limes': 'lm3', 'Gull Pals': 'gu', 'Paper Umbrellas': 'um', 'Pineapple Rain': 'ra', 'Snow Shield': 'um' };
+var SHOP_IC = { 'Auto Slingshot': 'au', 'Faster Fling': 'ar', 'Better Pineapples': 'ap', 'Lime Launcher': 'lm', 'More Limes': 'lm2', 'Lots of Limes': 'lm3', 'Gull Pals': 'gu', 'Paper Umbrellas': 'um', 'Pineapple Rain': 'ra' };
 function shopNeeds(title) {
   if (/^(Faster Fling|Better Pineapples)/.test(title)) return 'Needs Slingshot';
   if (/^More Limes/.test(title)) return 'Needs Launcher';
@@ -2733,20 +2713,19 @@ function fillShop() {
   if (note) note.textContent = 'You have ' + sv.bank + ' Golden Pineapples. Earn more from every penguin, wave, Champion and trophy.';
   var rows = [];
   var dm = function (n, k, o) { return { name: n, kind: k, over: o }; };
-  if (!CN_ON) rows.push({ k: 'au', demo: dm('Auto Slingshot', 'auto', { au: 1 }), title: 'Auto Slingshot', desc: sv.au ? 'A helper on your table. It aims at the penguin with the teal marker, so aim at a different one!' : 'A little helper that tosses pineapples all by itself and shows who it is aiming at.', cost: sv.au ? 0 : SHOP.cost.au, st: sv.au ? 'Owned' : '' });
-  if (!CN_ON) rows.push({ k: 'ar', demo: dm('Faster Fling', 'auto', { au: 1, ar: Math.min(3, sv.ar + 1) }), title: 'Faster Fling ' + sv.ar + '/3', desc: 'Now: a toss every ' + AUTO_INT[sv.ar] + ' seconds.' + (sv.ar < 3 ? ' Next: ' + AUTO_INT[sv.ar + 1] + ' seconds.' : ''), cost: sv.ar < 3 ? SHOP.cost.ar[sv.ar] : 0, st: sv.ar >= 3 ? 'Maxed' : '', lock: !sv.au });
-  if (!CN_ON) rows.push({ k: 'ap', demo: dm('Better Pineapples', 'auto', { au: 1, ap: Math.min(2, sv.ap + 1), bank: 60 }), title: 'Better Pineapples ' + sv.ap + '/2', desc: 'Now: ' + SHOP.pine[sv.ap] + ' It misses about ' + Math.round(AUTO_MISS[sv.ap] * 100) + '% of the time.' + (sv.ap < 2 ? ' Next: ' + SHOP.pine[sv.ap + 1] : ''), cost: sv.ap < 2 ? SHOP.cost.ap[sv.ap] : 0, st: sv.ap >= 2 ? 'Maxed' : '', lock: !sv.au });
-  if (!CN_ON) rows.push({ k: 'lm', demo: dm('Lime Launcher', 'boss', { lm: Math.max(1, sv.lm) }), title: 'Lime Launcher', desc: 'A small green helper for Champion fights. It tosses ' + LM.sup[0] + ' limes in every fight: they pop the snowballs around the Champion first, and any left over hit the Champion. Works on its own, no Auto Slingshot needed.', cost: sv.lm ? 0 : LM.cost[0], st: sv.lm ? 'Owned' : '' });
-  if (!CN_ON) rows.push({ k: 'lm', demo: dm('More Limes', 'boss', { lm: Math.max(2, sv.lm) }), title: 'More Limes ' + (sv.lm >= 2 ? 1 : 0) + '/1', desc: LM.sup[1] + ' limes in every Champion fight, up from ' + LM.sup[0] + '.', cost: sv.lm < 2 ? LM.cost[1] : 0, st: sv.lm >= 2 ? 'Maxed' : '', lock: sv.lm < 1 });
-  if (!CN_ON) rows.push({ k: 'lm', demo: dm('Lots of Limes', 'boss', { lm: 3 }), title: 'Lots of Limes ' + (sv.lm >= 3 ? 1 : 0) + '/1', desc: LM.sup[2] + ' limes in every Champion fight, up from ' + LM.sup[1] + '.', cost: sv.lm < 3 ? LM.cost[2] : 0, st: sv.lm >= 3 ? 'Maxed' : '', lock: sv.lm < 2 });
+  rows.push({ k: 'au', demo: dm('Auto Slingshot', 'auto', { au: 1 }), title: 'Auto Slingshot', desc: sv.au ? 'A helper on your table. It aims at the penguin with the teal marker, so aim at a different one!' : 'A little helper that tosses pineapples all by itself and shows who it is aiming at.', cost: sv.au ? 0 : SHOP.cost.au, st: sv.au ? 'Owned' : '' });
+  rows.push({ k: 'ar', demo: dm('Faster Fling', 'auto', { au: 1, ar: Math.min(3, sv.ar + 1) }), title: 'Faster Fling ' + sv.ar + '/3', desc: 'Now: a toss every ' + AUTO_INT[sv.ar] + ' seconds.' + (sv.ar < 3 ? ' Next: ' + AUTO_INT[sv.ar + 1] + ' seconds.' : ''), cost: sv.ar < 3 ? SHOP.cost.ar[sv.ar] : 0, st: sv.ar >= 3 ? 'Maxed' : '', lock: !sv.au });
+  rows.push({ k: 'ap', demo: dm('Better Pineapples', 'auto', { au: 1, ap: Math.min(2, sv.ap + 1), bank: 60 }), title: 'Better Pineapples ' + sv.ap + '/2', desc: 'Now: ' + SHOP.pine[sv.ap] + ' It misses about ' + Math.round(AUTO_MISS[sv.ap] * 100) + '% of the time.' + (sv.ap < 2 ? ' Next: ' + SHOP.pine[sv.ap + 1] : ''), cost: sv.ap < 2 ? SHOP.cost.ap[sv.ap] : 0, st: sv.ap >= 2 ? 'Maxed' : '', lock: !sv.au });
+  rows.push({ k: 'lm', demo: dm('Lime Launcher', 'boss', { lm: Math.max(1, sv.lm) }), title: 'Lime Launcher', desc: 'A small green helper for Champion fights. It tosses ' + LM.sup[0] + ' limes in every fight: they pop the snowballs around the Champion first, and any left over hit the Champion. Works on its own, no Auto Slingshot needed.', cost: sv.lm ? 0 : LM.cost[0], st: sv.lm ? 'Owned' : '' });
+  rows.push({ k: 'lm', demo: dm('More Limes', 'boss', { lm: Math.max(2, sv.lm) }), title: 'More Limes ' + (sv.lm >= 2 ? 1 : 0) + '/1', desc: LM.sup[1] + ' limes in every Champion fight, up from ' + LM.sup[0] + '.', cost: sv.lm < 2 ? LM.cost[1] : 0, st: sv.lm >= 2 ? 'Maxed' : '', lock: sv.lm < 1 });
+  rows.push({ k: 'lm', demo: dm('Lots of Limes', 'boss', { lm: 3 }), title: 'Lots of Limes ' + (sv.lm >= 3 ? 1 : 0) + '/1', desc: LM.sup[2] + ' limes in every Champion fight, up from ' + LM.sup[1] + '.', cost: sv.lm < 3 ? LM.cost[2] : 0, st: sv.lm >= 3 ? 'Maxed' : '', lock: sv.lm < 2 });
   rows.push({ k: 'gu', demo: dm('Gull Pals', 'fish', { gu: Math.min(3, sv.gu + 1) }), title: 'Gull Pals ' + sv.gu + '/3', desc: 'A gull swoops in and snatches ' + (sv.gu ? 'about ' + Math.round(GULL_P[sv.gu] * 100) + '% of' : 'some of') + ' the falling fish, so fewer penguins level up.' + (sv.gu < 3 ? ' Next: ' + Math.round(GULL_P[sv.gu + 1] * 100) + '%.' : ''), cost: sv.gu < 3 ? SHOP.cost.gu[sv.gu] : 0, st: sv.gu >= 3 ? 'Maxed' : '' });
-  rows.push({ k: 'um', demo: dm('Paper Umbrellas', 'umb', { um: Math.min(3, sv.um + 1) }), title: 'Paper Umbrellas ' + sv.um + '/3', desc: 'Paper drink umbrellas wait on your table. If a penguin is about to bump your stand, one snaps open and flings him away. Now: ' + sv.um + ' per stage.' + (sv.um < 3 ? ' Next: ' + (sv.um + 1) + '.' : ''), cost: sv.um < 3 ? SHOP.cost.um[sv.um] : 0, st: sv.um >= 3 ? 'Maxed' : '' });
-  rows.push({ k: 'ra', demo: dm('Pineapple Rain', 'raid', { ra: Math.min(2, sv.ra + 1) }), title: 'Pineapple Rain ' + sv.ra + '/2', desc: 'Press the Rain button and a row of pineapples falls across the lane. Now: ' + sv.ra + ' per stage.' + (sv.ra < 2 ? ' Next: ' + (sv.ra + 1) + '.' : ''), cost: sv.ra < 2 ? SHOP.cost.ra[sv.ra] : 0, st: sv.ra >= 2 ? 'Maxed' : '' });
-  if (CN_ON) rows.push({ k: 'sh', demo: null, title: 'Snow Shield ' + (sv.sh | 0), desc: 'A one-use shield. When a snowball is about to freeze your cannon, it soaks the snowball instead. You can also just shoot snowballs down.', cost: 20, st: '' });
+  rows.push({ k: 'um', demo: dm('Paper Umbrellas', 'umb', { um: Math.min(3, sv.um + 1) }), title: 'Paper Umbrellas ' + sv.um + '/3', desc: 'Paper drink umbrellas wait on your table. If a penguin is about to knock the cheer down, one snaps open and flings him away. Now: ' + sv.um + ' per stage.' + (sv.um < 3 ? ' Next: ' + (sv.um + 1) + '.' : ''), cost: sv.um < 3 ? SHOP.cost.um[sv.um] : 0, st: sv.um >= 3 ? 'Maxed' : '' });
+  rows.push({ k: 'ra', demo: dm('Pineapple Rain', 'raid', { ra: Math.min(2, sv.ra + 1) }), title: 'Pineapple Rain ' + sv.ra + '/2', desc: 'Press the Rain button under the cheer bar and a row of pineapples falls across the lane. Now: ' + sv.ra + ' per stage.' + (sv.ra < 2 ? ' Next: ' + (sv.ra + 1) + '.' : ''), cost: sv.ra < 2 ? SHOP.cost.ra[sv.ra] : 0, st: sv.ra >= 2 ? 'Maxed' : '' });
   box.textContent = '';
   rows.forEach(function (r) {
     var d = document.createElement('div'); d.className = 'ti sh'; d.setAttribute('data-got', r.st ? '1' : '0');
-    var sp = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'), bx = document.createElement('div'), ik = SHOP_IC[r.demo ? r.demo.name : r.title.replace(/ \d+$/, '')];
+    var sp = document.createElement('span'), b = document.createElement('b'), i = document.createElement('i'), bx = document.createElement('div'), ik = SHOP_IC[r.demo ? r.demo.name : ''];
     if (ik) { var sv0 = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), us = document.createElementNS('http://www.w3.org/2000/svg', 'use'); sv0.setAttribute('viewBox', '0 0 40 40'); sv0.setAttribute('aria-hidden', 'true'); us.setAttribute('href', '#iu-' + ik); sv0.appendChild(us); d.appendChild(sv0); }
     b.textContent = r.title; i.textContent = r.desc; sp.appendChild(b); sp.appendChild(i); d.appendChild(sp); bx.className = 'sbs';
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn sb';
@@ -2816,8 +2795,8 @@ $('bRep').addEventListener('click', fillReplay);
 function updateGoal() {
   var g = [], el = $('goal'), best = null, i, tx;
   if (!el) return;
-  if (CN_ON) { /* v2: no helpers to save up for */ } else if (!sv.au) g.push(['the Auto Slingshot', SHOP.cost.au]); else { if (sv.ar < 3) g.push(['Faster Fling', SHOP.cost.ar[sv.ar]]); if (sv.ap < 2) g.push(['Better Pineapples', SHOP.cost.ap[sv.ap]]); }
-  if (!CN_ON && sv.lm < 3) g.push([['the Lime Launcher', 'More Limes', 'Lots of Limes'][sv.lm], LM.cost[sv.lm]]);
+  if (!sv.au) g.push(['the Auto Slingshot', SHOP.cost.au]); else { if (sv.ar < 3) g.push(['Faster Fling', SHOP.cost.ar[sv.ar]]); if (sv.ap < 2) g.push(['Better Pineapples', SHOP.cost.ap[sv.ap]]); }
+  if (sv.lm < 3) g.push([['the Lime Launcher', 'More Limes', 'Lots of Limes'][sv.lm], LM.cost[sv.lm]]);
   if (sv.gu < 3) g.push(['Gull Pals', SHOP.cost.gu[sv.gu]]); if (sv.um < 3) g.push(['Paper Umbrellas', SHOP.cost.um[sv.um]]); if (sv.ra < 2) g.push(['Pineapple Rain', SHOP.cost.ra[sv.ra]]);
   for (i = 0; i < g.length; i++) if (!best || g[i][1] < best[1]) best = g[i];
   if (!best) { el.hidden = true; return; }
@@ -2830,26 +2809,13 @@ $('bShop').addEventListener('click', fillShop);
 /* test hook, only with #qa in the address */
 var qa = null;
 if (location.hash === '#qa') {
-  qa = window.__pd = { get snow() { return cnSnow; }, get demoOn() { return !!demo; }, dropDemo: function () { toTitle(); }, get boot() { return BOOT_MS; }, set trimW(v) { TRIM_W = v; }, get bigKept() { var n = 0, r = 0; Object.keys(IMG).forEach(function (k) { Object.keys(IMG[k]).forEach(function (m) { var im = IMG[k][m]; if (im) { if (im._rel) r++; else n++; } }); }); return { kept: n, released: r, w: cv.width }; }, get bgAhead() { return !!bgNext; }, get bgHash() { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, h = 0, i; for (i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; }, lose: function () { S.cheer = 0; endStage(false); }, twinTest: function (on) { twin = !!on; if (on) twinCard(); }, get twin() { return twin; }, ctxLost: ctxLost, ctxCardOpen: function () { return ctxCard; }, wake: function () { return { sup: !!(wk && wk.supported), held: !!(wk && wk.held), want: wakeOn(), idle: !!(wk && wk.idle), refusals: wk ? wk.refusals : 0 }; }, tour: tourStart, choice: throwChoice, pouch: function () { return pouchPos(); }, snap: function () { return { sl: sv.sl, sg: sv.sg, sc: sv.sc }; }, cont: function () { titleEl.hidden = true; gameEl.hidden = false; startStage(sv); run(); }, pause: function () { pause(); }, backArmed: function () { return !$('bcGuard').hidden; }, backOk: BackClose.supported, rsg: function () { return rsg(); }, rollGear: function () { return rollGear(); }, stap: function (x, y) { return sceneTap({ x: x, y: y }); }, get sc() { return S.sc; }, zone: function (i) { var z = ZONES[stageNo()][i]; return zoneHit({ x: z.x * W, y: z.y * H }); }, fish: function () { return tryDrop(); }, go: function (st, w, idle) { titleEl.hidden = true; gameEl.hidden = false; return loadAssets().then(function () { resize(true); startStage({ stage: st, wave: w, golden: 0, cheer: 100 }); if (!idle) run(); }); }, bgAlpha: function () { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, m = 255, i; for (i = 3; i < d.length; i += 4) if (d[i] < m) m = d[i]; return m; }, idleLoop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; }, bot: false, sv: function () { return sv; }, scale: function (v) { timeScale = v; }, center: function (pg) { return penCenter(pg); }, hp: function (x, y, id) { return penAt({ x: x, y: y }); }, holdOn: function () { return !!hold; }, fpsTxt: function () { return elFps ? elFps.textContent : ''; }, get S() { return S; }, get penguins() { return penguins; },
+  qa = window.__pd = { get boot() { return BOOT_MS; }, set trimW(v) { TRIM_W = v; }, get bigKept() { var n = 0, r = 0; Object.keys(IMG).forEach(function (k) { Object.keys(IMG[k]).forEach(function (m) { var im = IMG[k][m]; if (im) { if (im._rel) r++; else n++; } }); }); return { kept: n, released: r, w: cv.width }; }, get bgAhead() { return !!bgNext; }, get bgHash() { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, h = 0, i; for (i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; }, lose: function () { S.cheer = 0; endStage(false); }, twinTest: function (on) { twin = !!on; if (on) twinCard(); }, get twin() { return twin; }, ctxLost: ctxLost, ctxCardOpen: function () { return ctxCard; }, wake: function () { return { sup: !!(wk && wk.supported), held: !!(wk && wk.held), want: wakeOn(), idle: !!(wk && wk.idle), refusals: wk ? wk.refusals : 0 }; }, tour: tourStart, choice: throwChoice, pouch: function () { return pouchPos(); }, snap: function () { return { sl: sv.sl, sg: sv.sg, sc: sv.sc }; }, cont: function () { titleEl.hidden = true; gameEl.hidden = false; startStage(sv); run(); }, pause: function () { pause(); }, backArmed: function () { return !$('bcGuard').hidden; }, backOk: BackClose.supported, rsg: function () { return rsg(); }, rollGear: function () { return rollGear(); }, stap: function (x, y) { return sceneTap({ x: x, y: y }); }, get sc() { return S.sc; }, zone: function (i) { var z = ZONES[stageNo()][i]; return zoneHit({ x: z.x * W, y: z.y * H }); }, fish: function () { return tryDrop(); }, go: function (st, w, idle) { titleEl.hidden = true; gameEl.hidden = false; return loadAssets().then(function () { resize(true); startStage({ stage: st, wave: w, golden: 0, cheer: 100 }); if (!idle) run(); }); }, bgAlpha: function () { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, m = 255, i; for (i = 3; i < d.length; i += 4) if (d[i] < m) m = d[i]; return m; }, idleLoop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; }, bot: false, sv: function () { return sv; }, scale: function (v) { timeScale = v; }, center: function (pg) { return penCenter(pg); }, hp: function (x, y, id) { return penAt({ x: x, y: y }); }, holdOn: function () { return !!hold; }, fpsTxt: function () { return elFps ? elFps.textContent : ''; }, get S() { return S; }, get penguins() { return penguins; },
     /* fast-forward without waiting for frames: sec game seconds in steps of dt, drawing every `every` steps (0 = never, one final draw) */
     step: function (sec, dt, every, lazy) { var n = Math.round(sec / (dt || 0.033)), i, d = dt || 0.033; calm = root.getAttribute('data-calm') === '1';   /* the page's own frame reads Calm like this; stepping by hand does too, so a check never sees a stale value */ for (i = 0; i < n; i++) { if (hold) holdTick(); if (K) updateSkee(d); else update(d); if (every && i % every === 0) { if (K) { drawSkee(); hudSkee(); } else { draw(); hud(); } } } if (lazy) return; if (K) { drawSkee(); hudSkee(); } else { draw(); hud(); } }, get timeScale() { return timeScale; }, get cb() { return CB; }, warm: function () { CH.started = true; chStart(); }, get bits() { return bits.length; }, get shots() { return shots.length; }, get rings() { return rings.length; }, pause: pause, resume: function () { hideCard(); resume(); }, runK: runK, key: function (k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k })); },
-    win: function () { endStage(true); }, flick: function (dx, dy, spd) { var o = pouchPos(); throwAt(o.x, o.y, dx, dy, spd); if (CN_ON) cnPendFlush(); }, get sh() { return shots; }, get fired() { return cnFired; }, demo: startDemo, replay: startReplay, get dm() { return demo; }, tick: function () { return demo; }, goal: updateGoal, undoShop: function () { var u = document.querySelector('#shUndo'); if (u) u.click(); }, fillShop: fillShop, raid: callRaid, st: function (k, v) { sv[k] = v; S.umL = sv.um; S.raL = RAID_N[sv.ra] || 0; }, gull: function () { S.fish = []; var ok = tryDrop(); return ok; }, endSk: function (v) { K.lastV = v; K.balls = 0; endSkee(); }, cmb: function (n, src) { var i; curSrc = src === 3 ? 2 : (src || 2); for (i = 0; i < n; i++) cmbHit(W * 0.5, H * 0.5); curSrc = 1; if (src === 3) cmbHit(W * .5, H * .5); }, give: function (k) { spawnPU(k); }, award: award, collect: function () { collectPU(); collectTro(false); }, skee: startSkee, get K() { return K; }, roll: skeeRoll, plan: function (dx, dy, spd) { return skLaunch({ dx: dx, dy: dy, spd: spd }); }, sim: function (dx, dy, spd, dA, dF) { var h = skSim(skLaunch({ dx: dx, dy: dy, spd: spd }, dA, dF)); return h ? h.v : 0; }, get H() { return SK_HOLES; }, tap: function (x, y) { var o = pouchPos(); throwAt(o.x, o.y, x - o.x, y - o.y, 1.5, { x: x, y: y }); } };
+    win: function () { endStage(true); }, flick: function (dx, dy, spd) { var o = pouchPos(); throwAt(o.x, o.y, dx, dy, spd); }, get sh() { return shots; }, demo: startDemo, replay: startReplay, get dm() { return demo; }, tick: function () { return demo; }, goal: updateGoal, undoShop: function () { var u = document.querySelector('#shUndo'); if (u) u.click(); }, fillShop: fillShop, raid: callRaid, st: function (k, v) { sv[k] = v; S.umL = sv.um; S.raL = RAID_N[sv.ra] || 0; }, gull: function () { S.fish = []; var ok = tryDrop(); return ok; }, endSk: function (v) { K.lastV = v; K.balls = 0; endSkee(); }, cmb: function (n, src) { var i; curSrc = src === 3 ? 2 : (src || 2); for (i = 0; i < n; i++) cmbHit(W * 0.5, H * 0.5); curSrc = 1; if (src === 3) cmbHit(W * .5, H * .5); }, give: function (k) { spawnPU(k); }, award: award, collect: function () { collectPU(); collectTro(false); }, skee: startSkee, get K() { return K; }, roll: skeeRoll, plan: function (dx, dy, spd) { return skLaunch({ dx: dx, dy: dy, spd: spd }); }, sim: function (dx, dy, spd, dA, dF) { var h = skSim(skLaunch({ dx: dx, dy: dy, spd: spd }, dA, dF)); return h ? h.v : 0; }, get H() { return SK_HOLES; }, tap: function (x, y) { var o = pouchPos(); throwAt(o.x, o.y, x - o.x, y - o.y, 1.5, { x: x, y: y }); } };
 }
 FR.mark('game-script-ready');
 var BOOT_MS = Math.round(performance.now());   /* time from page start until the game's code finished starting (the Test Lab shows it) */
-/*{{CANNON_JS}}*/
-/* the cannon update removed the helpers: give back every Golden Pineapple that was spent on them (once; the levels are then zero) */
-function helperRefund() {
-  var c = SHOP.cost, n = 0, i;
-  if (sv.au) n += c.au;
-  for (i = 0; i < sv.ar && i < c.ar.length; i++) n += c.ar[i];
-  for (i = 0; i < sv.ap && i < c.ap.length; i++) n += c.ap[i];
-  for (i = 0; i < sv.lm && i < LM.cost.length; i++) n += LM.cost[i];
-  if (!(sv.au || sv.ar || sv.ap || sv.lm)) return 0;
-  sv.bank = Math.min(999999, sv.bank + n); sv.au = sv.ar = sv.ap = sv.lm = 0; kit.save(sv); return n;
-}
-helperRefund();
 /*{{SPEEDCHECK_JS}}*/
-/*{{TEST_JS}}*/
 /*{{LAB_JS}}*/
 }());
