@@ -9,7 +9,7 @@ var ACH2 = [
   { n: 'Brolly Boss', d: 'Fling a penguin with a paper drink umbrella.' },
   { n: 'Pineapple Rain!', d: 'Make it rain pineapples.' },
   { n: 'Big Rain', d: 'Hit 4 penguins with one Pineapple Rain.' },
-  { n: 'Cool Shot', d: 'Shoot down a snowball with a pineapple.' },
+  { n: 'Team Spirit', d: 'Chain a combo with both slingshots.' },
   { n: 'Combo Master', d: 'Reach a 6-hit combo.' },
   { n: 'All Five!', d: 'Clear all five stages in one run.' },
   { n: 'Faster Fun', d: 'Win a run when the penguins are a lot faster.' },
@@ -336,7 +336,6 @@ function limeHit(m) {
   if (!calm) rings.push({ x: tp.x, y: tp.y, t: 0, ttl: 0.35, r: psz(0.4) * 0.35, c: '166,227,74' });
 }
 function updateLime(dt) {
-  if (CN_ON) return;   /* v2: no helpers */
   var L = S.lm, b = S.boss, can, i, m, tp, u, uu, p, ta = 0, c, po;
   for (i = S.ms.length - 1; i >= 0; i--) {
     m = S.ms[i]; m.t += dt; tp = limeTgt(m); u = Math.min(1, m.t / LIME_T); uu = 0.3 * u + 0.7 * u * u;
