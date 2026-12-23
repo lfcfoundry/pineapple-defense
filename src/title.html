@@ -9,7 +9,7 @@
 <script>var FR = FieldReport.start({ name: 'pineapple-defense', version: '{{VERSION}}', frames: 'play' });</script>
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#b5d6e8">
-<meta name="description" content="Pineapple Defense: flick pineapples at silly, jealous penguins. A free game for kids of all ages.">
+<meta name="description" content="Pineapple Defense: fire a pineapple cannon at silly, jealous penguins. A free game for kids of all ages.">
 <title>Pineapple Defense</title>
 <style>
 /*{{FONTS}}*/
@@ -154,7 +154,7 @@ html[data-hc="1"] .prog{box-shadow:0 0 0 2.5px #1c0f06}html[data-hc="1"] .prog .
 .bossbar[hidden]{display:none}.bossbar{left:6px;right:auto!important}.bossbar .bar i{background:linear-gradient(90deg,#ffb066,#d8392f)}.bossbar .bar::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100%/var(--n,3) - 2px),rgba(255,247,227,.95) calc(100%/var(--n,3) - 2px),rgba(255,247,227,.95) calc(100%/var(--n,3)))}
 .cheer,.bossbar{position:absolute;right:6px;top:19cqh;bottom:25cqh;width:1.9rem;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.4rem .2rem .5rem;border-radius:999px;background:linear-gradient(90deg,#fffaf0,#f3e6c8);box-shadow:0 .14em 0 #b79a63,0 .3em .45em rgba(0,0,0,.18),inset 0 .1em 0 rgba(255,255,255,.7)}
 .raid{position:absolute;right:3px;bottom:25cqh;width:max(48px,2.5rem);height:max(56px,3.1rem);z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;padding:.2rem 0;border:0;border-radius:1.1rem;background:linear-gradient(180deg,#ffe7a8,#ffb23e);box-shadow:0 .14em 0 #b8780a,0 .3em .45em rgba(0,0,0,.25),inset 0 .1em 0 rgba(255,255,255,.7);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.raid[hidden]{display:none}.raid svg{width:1.7rem;height:1.7rem;overflow:visible}.raid b{font:800 .95rem/1 var(--display);color:#4a2b0f}.raid:disabled{filter:grayscale(.85) brightness(.9);opacity:.7;cursor:default}.raid:not(:disabled):active{transform:translateY(.12em)}.raid:not(:disabled){animation:raidp 1.6s ease-in-out infinite}@keyframes raidp{50%{box-shadow:0 .14em 0 #b8780a,0 0 .9rem .15rem rgba(255,190,60,.8),inset 0 .1em 0 rgba(255,255,255,.7)}}
-.cheer svg,.bossbar svg{width:1.3rem;height:1.3rem;flex:none}
+.game[data-v2] .cheer,.game[data-v2] #comboPill,.game[data-v2] .picks{display:none}.cheer svg,.bossbar svg{width:1.3rem;height:1.3rem;flex:none}
 .bar{position:relative;flex:1;width:.8rem;border-radius:99px;background:#e2d6b6;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.2)}
 .bar i{position:absolute;inset:0;border-radius:99px;transform-origin:bottom;background:linear-gradient(90deg,#8be6a3,#2c8a49);transition:transform 200ms ease-out}
 .bar[data-low="1"] i{background:linear-gradient(90deg,#ffb3c1,#e0526f)}
@@ -381,7 +381,7 @@ html:not([data-hc="1"])[data-cbar="1"] .prog,html:not([data-hc="1"])[data-cbar="
 <canvas id="cv" aria-hidden="true"></canvas>
 <div class="hud">
 <div class="topbar"><div class="prog" id="prog" role="img" aria-label="Stage progress"><b class="stg" id="progStg">S1</b><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span><span class="seg"><i></i></span><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ic-medal"/></svg></div><button class="pause" id="bPause" type="button" aria-label="Pause"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-pause"/></svg></button></div>
-<div class="hrow"><span class="pill" id="waveBox"><span id="waveTxt">Wave 1 / 8</span></span><span class="pill sm" id="leftPill" title="Penguins left"><small>Left</small><b id="leftTxt">0</b></span><span class="pill sm" id="comboPill" title="Hits in a row"><small>Combo</small><b id="comboTxt">0</b></span><span class="pill sm" id="credPill" title="Credits you have won this roll" hidden><small>Won</small><b id="goldTxt">0</b></span><span class="pill sm" title="Your Golden Pineapples"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lp-art"/></svg><b id="bankTxt">0</b></span><span class="pill sm" title="Trophies collected"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ic-trophy"/></svg><b id="cupsTxt">0/10</b></span></div>
+<div class="hrow"><span class="pill" id="waveBox"><span id="waveTxt">Wave 1 / 8</span></span><span class="pill sm" id="leftPill" title="Penguins left"><small>Left</small><b id="leftTxt">0</b></span><span class="pill sm" id="ammoPill" title="Pineapples left" hidden><small id="ammoLbl">Shots</small><b id="ammoTxt">0</b></span><span class="pill sm" id="comboPill" title="Hits in a row"><small>Combo</small><b id="comboTxt">0</b></span><span class="pill sm" id="credPill" title="Credits you have won this roll" hidden><small>Won</small><b id="goldTxt">0</b></span><span class="pill sm" title="Your Golden Pineapples"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lp-art"/></svg><b id="bankTxt">0</b></span><span class="pill sm" title="Trophies collected"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#ic-trophy"/></svg><b id="cupsTxt">0/10</b></span></div>
 </div>
 <div class="cheer" role="img" aria-label="Stand cheer"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-heart"/></svg><div class="bar" data-low="0"><i id="cheerFill"></i></div></div>
 <button class="raid" id="bRaid" type="button" hidden aria-label="Pineapple Rain: pineapples fall across the lane (R)"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#ic-raid"/></svg><b id="raidN">0</b></button>
@@ -414,13 +414,13 @@ html:not([data-hc="1"])[data-cbar="1"] .prog,html:not([data-hc="1"])[data-cbar="
 <template id="spr-plant"><!--{{plant}}--></template>
 <template id="t-play">
 <p>The penguins can&rsquo;t eat tropical fruit, and they can&rsquo;t visit the tropics. So they&rsquo;re a little jealous!</p>
-<p>Flick pineapples at the penguins. They slide home wearing a pineapple hat. Nobody gets hurt!</p>
+<p>Fire the pineapple cannon at the penguins. They slide home wearing a pineapple hat. Nobody gets hurt!</p>
 </template>
 <template id="t-how">
 <div class="steps">
-<div class="step"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 56C16 40 24 24 44 12" fill="none" stroke="#2c8a49" stroke-width="6" stroke-linecap="round"/><path d="M34 10l14 0-2 14" fill="none" stroke="#2c8a49" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Flick up from the bottom toward a penguin</div>
+<div class="step"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 56C16 40 24 24 44 12" fill="none" stroke="#2c8a49" stroke-width="6" stroke-linecap="round"/><path d="M34 10l14 0-2 14" fill="none" stroke="#2c8a49" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Tap where you want to hit. The cannon turns and fires there</div>
 <div class="step"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lp-art"/></svg>A pineapple flies, and the penguin slides home in a pineapple hat</div>
-<div class="step"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-heart"/></svg>Keep your fruit stand cheerful!</div>
+<div class="step"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#ic-heart"/></svg>You get a set number of pineapples each stage. Spares earn Golden Pineapples!</div>
 </div>
 <h3 class="lg">Your pineapples (pick them at the bottom left)</h3>
 <div class="tl"><div class="ti"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lp-art"/></svg><span><b>Classic</b><i>Yellow. A quick throw at one penguin.</i></span></div><div class="ti"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lo-art"/></svg><span><b>Lobber</b><i>Orange. Slower, but splashes nearby penguins too.</i></span></div></div>
@@ -442,22 +442,21 @@ html:not([data-hc="1"])[data-cbar="1"] .prog,html:not([data-hc="1"])[data-cbar="
 </template>
 <template id="t-set">
 <h3 class="cm">Play your way</h3>
-<button class="so" id="cmLittle" type="button"><span><b>Little hands setup</b><small>One tap sets tap or hold to throw, large buttons, larger text, the early flick helper. Game speed is left alone, so no trophy changes. Tap again to undo.</small></span><i class="st"></i></button>
+<button class="so" id="cmLittle" type="button"><span><b>Little hands setup</b><small>One tap sets tap or hold to throw, large buttons, larger text, the early tap helper. Game speed is left alone, so no trophy changes. Tap again to undo.</small></span><i class="st"></i></button>
 <button class="so" id="cmSp" type="button"><span><b>Game speed</b><small>Slower is gentler: everything moves a little slower. Faster Fun and Top Speed trophies need 100%.</small></span><i class="st"></i></button>
 <button class="so" id="cmLh" type="button"><span><b>Left-handed layout</b><small>The pineapple and Rain buttons move to the other side.</small></span><i class="st"></i></button>
-<button class="so" id="cmArc" type="button"><span><b>Aim dots</b><small>A dotted line shows where your flick will go.</small></span><i class="st"></i></button>
 <button class="so" id="cmHc" type="button"><span><b>High contrast</b><small>Thick outlines and plainer colors.</small></span><i class="st"></i></button>
 <button class="so" id="cmLt" type="button"><span><b>Larger text</b><small>Bigger words in the game and in menus.</small></span><i class="st"></i></button>
 <button class="so" id="cmRo" type="button"><span><b>Roomy letters</b><small>More space between letters and words in menus and cards.</small></span><i class="st"></i></button>
 <button class="so" id="cmBig" type="button"><span><b>Large buttons</b><small>Bigger pineapple, pause and Rain buttons.</small></span><i class="st"></i></button>
 <button class="so" id="cmCalm" type="button"><span><b>Calm mode</b><small>No bobbing, confetti or squishing. Starts on by itself if your device asks for less motion.</small></span><i class="st"></i></button>
 <button class="so" id="cmSave" type="button"><span><b>Battery saver</b><small>About 30 FPS. Same game, cooler and longer-lasting.</small></span><i class="st"></i></button>
-<button class="so" id="cmHold" type="button"><span><b>Tap or hold to throw</b><small>Tap a penguin to throw at it. Keep holding and it keeps throwing until the penguin is bonked. Flicking still works.</small></span><i class="st"></i></button>
-<button class="so" id="cmBuf" type="button"><span><b>Early flick helper</b><small>A flick that comes just before the sling is ready still throws, so quick fingers are not ignored. Same speed and costs.</small></span><i class="st"></i></button>
+<button class="so" id="cmHold" type="button"><span><b>Tap or hold to throw</b><small>Tap a penguin to fire at it. Keep holding and it keeps firing until the penguin is bonked.</small></span><i class="st"></i></button>
+<button class="so" id="cmBuf" type="button"><span><b>Early tap helper</b><small>A tap or swipe that comes just before the cannon is ready still fires, so quick fingers are not ignored. Same speed and costs.</small></span><i class="st"></i></button>
 <h3 class="cm">Game feel (try them)</h3>
 <button class="so" id="cmHs" type="button"><span><b>Hit pause</b><small>When you hit a penguin, only that penguin freezes for a blink, so hits feel chunkier. The game itself never stops. Off in Calm mode.</small></span><i class="st"></i></button>
 <button class="so" id="cmSk" type="button"><span><b>Screen shake</b><small>How much the screen shakes on big combos: Off, Low, Normal or Strong. Strong also shakes a little on every hit and a lot on a Champion hit. Off in Calm mode.</small></span><i class="st"></i></button>
-<button class="so" id="cmCp" type="button"><span><b>Smoother flick speed</b><small>Uses every small finger movement your device reports, so the speed of a flick is measured more exactly.</small></span><i class="st"></i></button>
+<button class="so" id="cmCm" type="button"><span><b>Fire by</b><small>Tap fires the moment your finger lands. Swipe fires once you swipe up a little. Either way the pineapple goes exactly where you aim.</small></span><i class="st"></i></button>
 <button class="so" id="cmEf" type="button"><span><b>Every finger plays</b><small>A second finger can throw even while another finger rests on the screen. Off keeps the first finger in charge.</small></span><i class="st"></i></button>
 <button class="so" id="cmDg" type="button"><span><b>Danger glow</b><small>A penguin close to your stand gets a red ring and a warning sign, and the ground in front of the stand glows. Calm keeps it still.</small></span><i class="st"></i></button>
 <h3 class="cm">Checking the game</h3>
