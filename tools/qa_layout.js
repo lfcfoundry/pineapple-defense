@@ -30,8 +30,8 @@ if (rb.hidden) bad.push('raid button hidden although bought'); else {
   const a = R(rb), b = R(ch); if (hit(a, b)) bad.push('raid button overlaps cheer bar'); if (land ? (a.r > vw + 1 || a.l < -1 || a.b > vh + 1) : (a.r > g.r + 1 || a.b > g.b - 0.1 * g.h)) bad.push('raid button too low or off the edge ' + JSON.stringify(a));
   if (!land && a.t < b.b - 2) bad.push('raid button above the cheer bar bottom');
   document.querySelectorAll('.pick').forEach(p => { if (hit(a, R(p))) bad.push('raid button overlaps a pick button'); });
-  if (land) { const pk = [...document.querySelectorAll('.pick')].filter(e => e.offsetParent).map(R); pk.forEach((q, i) => { if (q.l < -1 || q.r > vw + 1 || q.b > vh + 1 || q.h < 44) bad.push('pick button off screen or under 44 px tall in sideways play ' + JSON.stringify(q)); els.forEach(e => { if (e.offsetParent && hit(q, R(e))) bad.push('pick overlaps ' + (e.id || 'a counter') + ' in sideways play'); }); }); if (R($('bPause')).t < 0) bad.push('Pause off the top'); }
-  const cr = R(ch); if (getComputedStyle(ch).display !== 'none' && cr.h < g.h * 0.3) bad.push('cheer bar too short: ' + Math.round(cr.h) + 'px');
+  if (land) { const pk = [...document.querySelectorAll('.pick')].map(R); pk.forEach((q, i) => { if (q.l < -1 || q.r > vw + 1 || q.b > vh + 1 || q.h < 44) bad.push('pick button off screen or under 44 px tall in sideways play ' + JSON.stringify(q)); els.forEach(e => { if (e.offsetParent && hit(q, R(e))) bad.push('pick overlaps ' + (e.id || 'a counter') + ' in sideways play'); }); }); if (R($('bPause')).t < 0) bad.push('Pause off the top'); }
+  const cr = R(ch); if (cr.h < g.h * 0.3) bad.push('cheer bar too short: ' + Math.round(cr.h) + 'px');
 }
 /* comfort options: left-handed, large text and high contrast must not overlap or leave the screen */
 for (const v of [{ lh: 1, lt: 0, hc: 0, bb: 0 }, { lh: 1, lt: 1, hc: 1, bb: 0 }, { lh: 0, lt: 1, hc: 0, bb: 0 }, { lh: 0, lt: 0, hc: 0, bb: 1 }, { lh: 1, lt: 1, hc: 0, bb: 1 }]) {

@@ -126,18 +126,31 @@ await T('air raid', async () => {
   P.step(3, 0.033, 6); if (S.raid) throw new Error('raid never ended'); P.raid(); if (S.raL !== 0) throw new Error('second raid'); P.step(3, 0.033); P.raid(); if (S.raL !== 0) throw new Error('over-stock raid'); inv('raid');
 });
 
-await T('cannon: a tap fires a fast ball at the spot, a miss flies off, a hit knocks the penguin back', async () => {
-  await go(1, 1); P.bot = false; const S = P.S; S.mode = 'intro'; P.penguins.length = 0; S.spawnT = 99; S.cd = 0; const f0 = P.fired, o = P.pouch();
-  P.flick(0, -1, 2); if (P.fired !== f0 + 1 || P.sh.length < 1) throw new Error('no ball fired');
-  const sh = P.sh[P.sh.length - 1], y0 = sh.y0; P.step(0.1, 0.01); if (!(y0 - sh.y0 > 50)) throw new Error('the ball is not fast: moved ' + (y0 - sh.y0));
-  P.step(1.6, 0.02); if (P.sh.length) throw new Error('a missed ball should leave the screen');
-  S.mode = 'run'; S.toSpawn = 9; S.spawned = 0; S.spawnT = 0; P.step(1.2, 0.05); const pg = P.penguins.find(q => q.st === 'walk'); if (!pg) throw new Error('no penguin');
-  S.spawnT = 99; S.toSpawn = 0; pg.v = 0; pg.p = 0.5; pg.hp = 1; const c = P.center(pg); S.cd = 0; const p0 = pg.p;
-  P.flick(c.x - o.x, c.y - o.y, 2); P.step(0.7, 0.01);
-  if (pg.st === 'walk') throw new Error('the ball went through the penguin'); if (!(pg.p < p0 - 0.01 || pg.st === 'gone' || pg.kp !== undefined || pg.st === 'hit')) throw new Error('the penguin was not knocked back');
-  return 'fast, a miss leaves, a hit knocks the penguin (state ' + pg.st + ')';
+await T('thrown pineapples: harder flicks fly farther, misses land and stay put, a vanished target is flown past', async () => {
+  await go(1, 1); const S = P.S; S.mode = 'intro'; P.penguins.length = 0; S.spawnT = 99;
+  const land = async spd => { S.cd = 0; P.flick(0, -1, spd); const s = P.sh[P.sh.length - 1]; if (!s) throw new Error('no shot'); const pe = s.pEnd; for (let i = 0; i < 40 && P.sh.length; i++) tk(0.05, 0.05); return pe; };
+  const soft = await land(1.6), hard = await land(4.0);
+  if (!(hard < soft - 0.15)) throw new Error('a harder flick should land farther: soft ' + soft + ' hard ' + hard);
+  S.cd = 0; P.flick(0, -1, 2.5); let s = P.sh[P.sh.length - 1]; P.step(s.T + 0.02, 0.01);
+  if (!(s.ph === 1 && s.rx === s.xE && s.ry === s.yE)) throw new Error('a missed pineapple should stay where it landed');
+  P.step(1, 0.05); inv('flicks');
+  /* aimed at a penguin that is gone by the time it arrives: the pineapple flies on past the spot */
+  P.bot = false; S.mode = 'run'; S.toSpawn = 9; S.spawned = 0; S.spawnT = 0; P.step(1.2, 0.05); const pg = P.penguins.find(q => q.st === 'walk'); if (!pg) throw new Error('no penguin');
+  S.cd = 0; const c = P.plan ? null : null; P.tap(window.innerWidth / 2, window.innerHeight / 2);
+  const aimed = P.sh[P.sh.length - 1]; if (!aimed) throw new Error('no aimed shot'); aimed.soft = true; P.penguins.length = 0;
+  P.step(aimed.T + 0.02, 0.01); if (!aimed.ext) throw new Error('shot did not fly on'); P.step(1, 0.05); inv('fly on'); S.toSpawn = 0;
+  return 'soft ' + soft.toFixed(2) + ' hard ' + hard.toFixed(2);
 });
 
+await T('helpers wait for the first throw each round', async () => {
+  const sv = P.sv(); sv.au = 1; sv.ar = 3; sv.lm = 3; await go(1, 1); P.bot = false; const S = P.S;
+  if (S.pt) throw new Error('pt should start false');
+  let seen = 0; for (let i = 0; i < 120; i++) { tk(0.05, 0.05); seen = Math.max(seen, P.sh.length); }
+  if (seen) throw new Error('a helper fired before the first throw');
+  P.flick(0, -1, 3); if (!S.pt) throw new Error('first throw did not release the helpers');
+  const ids = new Set(); for (let i = 0; i < 160; i++) { tk(0.05, 0.05); P.sh.forEach(s => ids.add(s)); } const fired = ids.size; if (fired < 3) throw new Error('helpers never joined in: ' + fired);
+  P.win(); sv.au = 0; sv.ar = 0; sv.lm = 0; return 'shots after first throw ' + fired;
+});
 
 await T('auto slingshot only turns slightly', async () => {
   const sv = P.sv(); sv.au = 1; await go(1, 3); P.bot = false; P.S.pt = true; let mx = 0;
@@ -145,6 +158,20 @@ await T('auto slingshot only turns slightly', async () => {
   sv.au = 0; if (mx > 0.125) throw new Error('auto slingshot leaned ' + mx.toFixed(2)); return 'max turn ' + mx.toFixed(2) + ' rad';
 });
 
+await T('auto slingshot is slower and sometimes misses', async () => {
+  const sv = P.sv(); sv.au = 1; sv.ar = 3; sv.ap = 0; let n = 0, miss = 0, minGap = 99;
+  try {
+    for (let r = 0; r < 4; r++) {
+      await go(1, 3); P.bot = false; P.S.pt = true; const seen = new Map();
+      for (let i = 0; i < 300; i++) { tk(0.1, 0.05); P.S.cheer = 100; P.sh.forEach(q => { if (q.auto && !seen.has(q)) seen.set(q, P.S.t); }); }
+      const ts = [...seen.values()].sort((x, y) => x - y); for (let k = 1; k < ts.length; k++) minGap = Math.min(minGap, ts[k] - ts[k - 1]);
+      n += seen.size; miss += [...seen.keys()].filter(q => q.miss).length;
+    }
+  } finally { sv.au = 0; sv.ar = 0; }
+  if (n < 4) throw new Error('auto barely fired: ' + n); if (minGap < 2.7) throw new Error('two auto tosses only ' + minGap.toFixed(2) + ' s apart at the fastest tier (needs >= 2.8)');
+  if (miss / n < 0.05 || miss / n > 0.6) throw new Error('auto missed ' + miss + ' of ' + n + ' (expected about 28%)');
+  return n + ' tosses, ' + miss + ' missed, shortest gap ' + minGap.toFixed(2) + ' s';
+});
 
 await T('mecha penguins: a Gentoo that eats a fish is tougher than a normal penguin', async () => {
   await go(2, 2, true); P.bot = false; P.step(4, 0.05); const S = P.S, L = P.penguins, sv0 = P.sv(); if (!L.length) throw new Error('no penguins');
@@ -166,7 +193,7 @@ await T('stage progress bar fills with each wave and lights the Champion medal',
 });
 
 await T('more fish fall in the last two waves', async () => {
-  const count = async (w) => { let tot = 0; for (let k = 0; k < 3; k++) { await go(2, w); P.bot = false; const S = P.S, seen = new Set(), wave = S.wave; for (let i = 0; i < 1000 && S.wave === wave && S.mode !== 'boss' && S.mode !== 'bossIntro' && !S.over; i++) { tk(0.05, 0.05); S.cheer = 100; S.fish.forEach(f => seen.add(f)); } tot += seen.size; } P.bot = false; return tot; };
+  const count = async (w) => { let tot = 0; for (let k = 0; k < 3; k++) { await go(2, w); P.bot = true; const S = P.S, seen = new Set(), wave = S.wave; for (let i = 0; i < 1000 && S.wave === wave && S.mode !== 'boss' && S.mode !== 'bossIntro' && !S.over; i++) { tk(0.05, 0.05); S.fish.forEach(f => seen.add(f)); } tot += seen.size; } P.bot = false; return tot; };
   const early = await count(1), late = await count(3); if (late < 1 || late <= early) throw new Error('only ' + late + ' fish in 3 late-wave tries (early ' + early + ')');
   return 'fish in 3 tries: waves 2 = ' + early + ', wave 4 = ' + late;
 });
@@ -187,6 +214,14 @@ await T('penguin outfits: props are rare, two at once are rarer, mecha penguins 
   return Math.round(pa * 100) + '% have a prop, ' + Math.round(pb * 100) + '% two or more';
 });
 
+await T('the main sling only tilts a little, like the helpers', async () => {
+  await go(1, 3); P.bot = false; const S = P.S, cv = document.getElementById('cv'), r = cv.getBoundingClientRect(), x0 = r.left + r.width * 0.5, y0 = r.top + r.height * 0.8;
+  cv.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, clientX: x0, clientY: y0, bubbles: true, cancelable: true }));
+  let worst = 0; for (const dx of [-160, 160, -120, 120]) { cv.dispatchEvent(new PointerEvent('pointermove', { pointerId: 7, clientX: x0 + dx, clientY: y0 - 40, bubbles: true })); P.step(0.6, 0.03, 1); worst = Math.max(worst, Math.abs(S.sa)); }
+  cv.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 7, clientX: x0, clientY: y0, bubbles: true }));
+  if (worst < 0.02) throw new Error('the sling did not tilt at all (' + worst.toFixed(3) + ')'); if (worst > 0.13) throw new Error('the sling tilted ' + (worst * 57.3).toFixed(0) + ' degrees, wanted at most about 7');
+  return 'max tilt ' + (worst * 57.3).toFixed(1) + ' degrees';
+});
 
 await T('no throws leave any slingshot during the Champion Ready, Set, GO', async () => {
   const sv = P.sv(); sv.au = 1; sv.lm = 1; await go(1, 8); const S = P.S, sh0 = P.sh.length; let saw = 0;
@@ -233,16 +268,16 @@ await T('settings: rows, game speed, large buttons, battery saver', async () => 
   return 'steps 100>90, 60% ran at ' + Math.round(slow / full * 100) + '% of normal';
 });
 
-await T('tap or hold on a penguin fires at it; a plain tap fires once', async () => {
+await T('tap or hold on a penguin throws at it; flicks still work', async () => {
   const sv = P.sv(); sv.au = 0; sv.lm = 0; sv.hp = 1; sv.thr = 99; await go(1, 3); P.bot = false; const S = P.S, cv = $('cv');
   const fire = (type, x, y, id) => { const r = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true, pointerType: 'touch' })); };
   const walkers = () => P.penguins.filter(p => p.st === 'walk');
   for (let i = 0; i < 300 && !walkers().length; i++) tk(0.1, 0.05);
   const pg = walkers()[0]; if (!pg) throw new Error('no walking penguin to tap');
-  const c = P.center(pg), n0 = P.fired; S.cd = 0;
+  const c = P.center(pg), n0 = P.sh.length; S.cd = 0;
   fire('pointerdown', c.x, c.y, 41);
-  if (P.fired !== n0 + 1) throw new Error('tap on a penguin did not throw (' + (P.fired - n0) + ')');
-  /* v2: no lock-on; the ball simply flies to the spot that was tapped */
+  if (P.sh.length !== n0 + 1) throw new Error('tap on a penguin did not throw (' + (P.sh.length - n0) + ')');
+  const shot = P.sh[P.sh.length - 1]; if (!shot.soft) throw new Error('the tap throw did not lock on to the penguin');
   if (!P.holdOn()) throw new Error('hold did not start'); fire('pointerup', c.x, c.y, 41); if (P.holdOn()) throw new Error('hold did not end on release');
   /* the hold keeps throwing at a tough target: the Champion */
   await go(1, 8); P.bot = false; const S2 = P.S; let b = null;
@@ -253,9 +288,9 @@ await T('tap or hold on a penguin fires at it; a plain tap fires once', async ()
   if (held < 0.8) throw new Error('holding threw too fast: ' + made + ' in ' + held.toFixed(2) + ' s');
   /* nothing under the finger: a normal flick still throws */
   S2.cd = 0; P.holdOn(); const f0 = P.sh.length; P.flick(0, -1, 4); if (P.sh.length !== f0 + 1) throw new Error('flick stopped working with hold to press on');
-  /* off (v2): a tap still fires once, but nothing keeps firing */
-  sv.hp = 0; S2.cd = 0; const q0 = P.fired; fire('pointerdown', 14, bc.y, 43); fire('pointerup', 14, bc.y, 43); if (P.fired !== q0 + 1) throw new Error('a tap should fire exactly once with hold to press off (' + (P.fired - q0) + ')'); if (P.holdOn()) throw new Error('hold stayed on');
-  sv.hp = 0; P.step(2, 0.05); await go(1, 1); return 'tap throws, hold made ' + made + ' throws in ' + held.toFixed(1) + ' s, flick fine, off is off';
+  /* off: a tap does nothing */
+  sv.hp = 0; S2.cd = 0; const q0 = P.sh.length; fire('pointerdown', bc.x, bc.y, 43); fire('pointerup', bc.x, bc.y, 43); if (P.sh.length !== q0) throw new Error('tap threw although hold to press is off');
+  sv.hp = 0; return 'tap throws, hold made ' + made + ' throws in ' + held.toFixed(1) + ' s, flick fine, off is off';
 });
 
 await T('FPS counter: row, badge, numbers', async () => {
@@ -272,10 +307,10 @@ await T('FPS counter: row, badge, numbers', async () => {
   sv.fp = 0; return tx;
 });
 
-await T('Early tap helper: a tap just before ready is kept; off, it is dropped; the row exists', async () => {
+await T('Early flick helper: a flick just before ready is kept; off, it is dropped; the row exists', async () => {
   const sv = P.sv(); sv.au = 0; sv.lm = 0; sv.hp = 0; sv.thr = 99; await go(1, 3); P.bot = false; const S = P.S;
   for (let i = 0; i < 40 && P.rsg(); i++) tk(0.1, 0.05);
-  const n = () => P.fired;
+  const n = () => P.sh.length;
   sv.ib = 0; S.cd = 0.1; S.buf = null; let b0 = n(); P.flick(0, -1, 4); P.step(0.2, 0.05); if (n() !== b0) throw new Error('flick was kept although the helper is off');
   sv.ib = 1; S.cd = 0.1; S.buf = null; b0 = n(); P.flick(0, -1, 4); if (n() !== b0) throw new Error('the early flick threw at once');
   P.step(0.2, 0.05); if (n() !== b0 + 1) throw new Error('the kept flick did not throw when the sling got ready (' + (n() - b0) + ')');
@@ -286,13 +321,13 @@ await T('Early tap helper: a tap just before ready is kept; off, it is dropped; 
   sv.ib = 0; return 'kept 0.1 s early, dropped 0.3 s early, off is off, row works';
 });
 
-await T('first-run choice: Tap or Swipe card sets how you fire, once', async () => {
-  const sv = P.sv(); sv.cm = 0; sv.tc = 0; P.choice(); await wait(30);
+await T('first-run choice: Flick or Tap card sets the throw style once', async () => {
+  const sv = P.sv(); sv.hp = 0; sv.tc = 0; P.choice(); await wait(30);
   const f = $('tcFlick'), t = $('tcTap'); if (!f || !t) throw new Error('choice buttons missing');
   const rf = f.getBoundingClientRect(), rt = t.getBoundingClientRect(); if (Math.min(rf.width, rf.height, rt.width, rt.height) < 56) throw new Error('choice buttons too small ' + [rf.width, rf.height].map(Math.round));
-  f.click(); await wait(30); if (!$('cw').hidden) throw new Error('the choice card stayed open after Swipe'); if (sv.cm !== 1 || sv.tc !== 1) throw new Error('Swipe choice did not stick (cm ' + sv.cm + ', tc ' + sv.tc + ')');
-  P.choice(); await wait(30); $('tcTap').click(); await wait(30); if (sv.cm !== 0 || sv.tc !== 1) throw new Error('Tap choice did not stick');
-  return 'Swipe sets cm 1, Tap sets cm 0, both remember the choice';
+  t.click(); await wait(30); if (!$('cw').hidden) throw new Error('the choice card stayed open after Tap'); if (sv.hp !== 1 || sv.tc !== 1) throw new Error('Tap choice did not stick (hp ' + sv.hp + ', tc ' + sv.tc + ')');
+  P.choice(); await wait(30); $('tcFlick').click(); await wait(30); if (sv.hp !== 0 || sv.tc !== 1) throw new Error('Flick choice did not stick');
+  return 'Tap sets hold on, Flick sets it off, both remember the choice';
 });
 
 await T('screen-edge buttons can be hit at the very edge of the screen', async () => {
@@ -366,34 +401,33 @@ await T('screen shake: strength setting; Strong adds a little on every hit', asy
   sv.sk = 2; sv.hp = 0; if (wasCalm) $('bCalm').click(); return 'Normal ' + n.toFixed(2) + ', Strong ' + st.toFixed(2) + ' after one hit; all four strengths draw';
 });
 
-await T('no lock-on: a shot goes exactly where you aim, whatever is near', async () => {
+await T('no aim help: a flick goes to the penguin it points at, and the last target is not kept', async () => {
   const sv = P.sv(); sv.au = 0; sv.lm = 0; sv.hp = 0; sv.thr = 99; await go(1, 3); P.bot = false; const S = P.S;
   for (let i = 0; i < 400 && P.penguins.filter(p => p.st === 'walk').length < 2; i++) tk(0.1, 0.05);
   const w = P.penguins.filter(p => p.st === 'walk'); if (w.length < 2) throw new Error('need two penguins');
-  const a = w[0], b = w[1]; for (const p of [a, b]) { p.v = 0; p.vx = 0; p.ev = 0; p.p = 0.5; p.hp = 9; p.aut = false; } a.xn = -0.45; b.xn = 0.45; S.spawnT = 99;
-  const o = P.pouch(), ca = P.center(a);
-  S.cd = 0; P.flick(0, -1, 2); P.step(1.6, 0.02); if (a.st !== 'walk' || b.st !== 'walk' || a.hp < 9 || b.hp < 9) throw new Error('a straight shot bent toward a penguin');
-  S.cd = 0; const f0 = P.fired; P.flick(ca.x - o.x, ca.y - o.y, 2); if (P.fired !== f0 + 1) throw new Error('no shot'); P.step(0.8, 0.01); if (a.hp >= 9 && a.st === 'walk') throw new Error('a shot aimed at a penguin missed it');
-  return 'straight shot leaves both alone; aimed shot hits';
+  const a = w[0], b = w[1]; for (const p of [a, b]) { p.v = 0; p.vx = 0; p.ev = 0; p.p = 0.5; p.hp = 9; p.aut = false; } a.xn = -0.1; b.xn = 0.1;
+  const o = P.pouch(), ca = P.center(a), cb = P.center(b), M = { x: ca.x + 0.55 * (cb.x - ca.x), y: ca.y + 0.55 * (cb.y - ca.y) };
+  const towards = async (pt) => { S.cd = 0; const n0 = P.sh.length; P.flick(pt.x - o.x, pt.y - o.y, 2); if (P.sh.length !== n0 + 1) throw new Error('no throw'); const s = P.sh[P.sh.length - 1]; return Math.abs(s.xE - ca.x) < Math.abs(s.xE - cb.x) ? 'a' : 'b'; };
+  await towards(ca); const plain = await towards(M); if (plain !== 'b') throw new Error('the nearer penguin should win (got ' + plain + ')');
+  const first = await towards(ca); if (first !== 'a') throw new Error('flick at a went to ' + first); const next = await towards(M); if (next !== 'b') throw new Error('the last target was kept (got ' + next + ')');
+  return 'a then b: nothing sticks';
 });
 
-await T('swipe style: fires once, after 4 percent up, whatever the speed or length', async () => {
-  const sv = P.sv(); sv.au = 0; sv.lm = 0; sv.hp = 0; sv.cm = 1; sv.thr = 99; await go(1, 3); P.bot = false; const S = P.S, cv = $('cv'), r = cv.getBoundingClientRect();
+await T('smoother flick speed: many pointer samples still make a throw', async () => {
+  const sv = P.sv(); sv.au = 0; sv.lm = 0; sv.hp = 0; sv.cp = 1; sv.thr = 99; await go(1, 3); P.bot = false; const S = P.S, cv = $('cv'), r = cv.getBoundingClientRect();
   const ev = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { pointerId: 73, clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true, pointerType: 'touch' }));
-  S.cd = 0; const f0 = P.fired, x = r.width / 2; ev('pointerdown', x, r.height * 0.9); ev('pointermove', x, r.height * 0.89); if (P.fired !== f0) throw new Error('fired before 4 percent');
-  ev('pointermove', x + 3, r.height * 0.85); if (P.fired !== f0 + 1) throw new Error('did not fire at 4 percent up (' + (P.fired - f0) + ')');
-  for (let i = 0; i < 20; i++) ev('pointermove', x + i, r.height * (0.84 - i * 0.01)); ev('pointerup', x + 20, r.height * 0.6); if (P.fired !== f0 + 1) throw new Error('fired more than once (' + (P.fired - f0) + ')');
-  sv.cm = 0; return 'one shot per swipe';
+  S.cd = 0; const x = r.width / 2; ev('pointerdown', x, r.height * 0.9); for (let i = 1; i <= 60; i++) ev('pointermove', x + i * 0.2, r.height * (0.9 - i * 0.006)); ev('pointerup', x + 12, r.height * 0.5);
+  if (!(S.cd > 0)) throw new Error('the flick did not throw with the setting on'); sv.cp = 0; return 'throws; ' + (typeof PointerEvent.prototype.getCoalescedEvents === 'function' ? 'getCoalescedEvents exists here' : 'getCoalescedEvents missing here');
 });
 
 await T('Little hands setup: one tap sets five comfort options, leaves speed alone, and undoes', async () => {
   const sv = P.sv(); Object.assign(sv, { hp: 0, bb: 0, lt: 0, ib: 0, sp: 2 }); document.getElementById('game').hidden = true; document.getElementById('title').hidden = false; $('bSet').click(); await wait(50);
-  for (const id of ['cmLittle', 'cmHs', 'cmSk', 'cmCm', 'cmGrown', 'cmWake']) if (!$(id)) throw new Error('row missing: ' + id);
+  for (const id of ['cmLittle', 'cmHs', 'cmSk', 'cmCp', 'cmGrown', 'cmWake']) if (!$(id)) throw new Error('row missing: ' + id);
   $('cmLittle').click(); if (!(sv.hp && sv.bb && sv.lt && sv.ib)) throw new Error('preset values: ' + [sv.hp, sv.bb, sv.lt, sv.ib]); if (sv.sp !== 2) throw new Error('the preset changed game speed to ' + sv.sp);
   if ($('cmLittle').getAttribute('aria-pressed') !== 'true') throw new Error('row does not show On');
   $('cmLittle').click(); if (sv.hp || sv.bb || sv.lt || sv.ib) throw new Error('undo did not restore: ' + [sv.hp, sv.bb, sv.lt, sv.ib]);
   const k0 = sv.sk; $('cmSk').click(); if (sv.sk !== (k0 + 1) % 4) throw new Error('shake row did not step'); $('cmSk').click(); $('cmSk').click(); $('cmSk').click(); if (sv.sk !== k0) throw new Error('shake row did not cycle');
-  for (const id of ['cmHs', 'cmCm']) { $(id).click(); $(id).click(); }
+  for (const id of ['cmHs', 'cmCp']) { $(id).click(); $(id).click(); }
   const w0 = sv.wl; $('cmWake').click(); if (sv.wl === w0) throw new Error('keep-screen-on row did not switch'); $('cmWake').click();
   sv.sp = 0; $('cardOk').click(); return 'preset on and off, speed untouched, rows cycle';
 });
@@ -470,7 +504,7 @@ await T('every trophy and shop upgrade has its own icon', async () => {
   const us = [...document.querySelectorAll('#trList use')].map(u => u.getAttribute('href')); if (us.length !== 21) throw new Error('trophy rows ' + us.length);
   const miss = us.filter(h => !document.querySelector(h)); if (miss.length) throw new Error('missing icon symbols: ' + miss.join()); if (new Set(us).size !== 21) throw new Error('trophy icons repeat');
   $('cardOk').click(); $('bShop').click(); await new Promise(r => setTimeout(r, 50));
-  const rows = [...document.querySelectorAll('#shList .ti')]; const ic = rows.map(r => r.querySelector('use')); if (rows.length < 4 || ic.some(u => !u || !document.querySelector(u.getAttribute('href')))) throw new Error('shop rows without an icon');
+  const rows = [...document.querySelectorAll('#shList .ti')]; const ic = rows.map(r => r.querySelector('use')); if (rows.length < 9 || ic.some(u => !u || !document.querySelector(u.getAttribute('href')))) throw new Error('shop rows without an icon');
   $('cardOk').click(); return us.length + ' trophy icons, ' + rows.length + ' shop icons';
 });
 
@@ -522,7 +556,34 @@ await T('champion 5 (Bernard): clones pop, only the real one is hurt', async () 
   if (!clones) throw new Error('no clones appeared'); return 'clone frames ' + clones;
 });
 
+await T('lime launcher: tiers set the limes per Champion fight', async () => {
+  const sv = P.sv(), out = [];
+  for (const tier of [1, 2, 3]) {
+    sv.lm = tier; await go(1, 8); const S = P.S; let t = 0;
+    while (S.mode !== 'boss' || !S.boss || S.boss.st !== 'hold') { tk(0.1, 0.05); if ((t += 0.1) > 30) throw new Error('boss never held'); }
+    S.pt = true; const start = S.lm.sup; let low = start;
+    for (let i = 0; i < 1200 && S.boss && S.mode === 'boss'; i++) { tk(0.05, 0.05); if (S.boss) low = Math.min(low, S.lm.sup); }
+    const fired = start - low;
+    const want = [6, 12, 20][tier - 1]; if (start > want || fired > want) throw new Error('tier ' + tier + ' supply ' + start + ' fired ' + fired + ' (limit ' + want + ')');
+    if (!fired) throw new Error('tier ' + tier + ' fired nothing'); if (tier === 1 && (fired < 5 || fired > 6)) throw new Error('tier 1 should use about 6 limes, used ' + fired); out.push(tier + ':' + fired);
+  }
+  sv.lm = 0; return 'limes fired per fight ' + out.join(' ');
+});
 
+await T('lime launcher: shield first, then Champion', async () => {
+  const sv = P.sv(); sv.lm = 0; await go(1, 8);
+  const S = P.S; let sawM = 0, t = 0; while (S.mode !== 'boss' || !S.boss || S.boss.st !== 'hold') { tk(0.1, 0.05); if ((t += 0.1) > 30) throw new Error('boss never held'); }
+  P.step(9, 0.05); sawM = S.ms.length; if (sawM || S.boss.hp !== S.bossMax) throw new Error('missiles fired without the launcher');
+  sv.lm = 3; S.pt = true; S.boss.shield = S.boss.shield || 3; let popped = 0, hurt = 0, maxM = 0, hp = S.boss.hp, sh = S.boss.shield, first = '';
+  for (let i = 0; i < 1600 && S.boss && S.mode === 'boss'; i++) {
+    tk(0.05, 0.05); maxM = Math.max(maxM, S.ms.length); if (!S.boss) break;
+    if (S.boss.shield < sh && !first) first = 'pop'; if (S.boss.hp < hp && !first) first = 'hurt'; if (S.boss.hp < hp) hurt++; if (S.boss.shield < sh) popped++;
+    hp = S.boss.hp; sh = S.boss.shield; if (S.boss.st === 'hold' && S.boss.shield > S.boss.hp + 10) break;
+  }
+  if (first !== 'pop') throw new Error('first effect was ' + first); if (!hurt || !popped) throw new Error('popped ' + popped + ' hurt ' + hurt); if (maxM > 8) throw new Error('too many missiles ' + maxM);
+  const lm = P.S.lm; if (lm.sup < 0 || lm.sup > 20) throw new Error('lime supply out of range ' + lm.sup);
+  sv.lm = 0; inv('lime'); return 'popped ' + popped + ', hurt ' + hurt + ', max in flight ' + maxM;
+});
 
 await T('comfort: left-handed, countdown, text, contrast', async () => {
   const sv = P.sv(); await go(1, 2); const S = P.S, r = document.documentElement;
@@ -562,7 +623,7 @@ await T('shop: try it restores the save; undo refunds', async () => {
 });
 
 await T('next goal chip', async () => {
-  const sv = P.sv(); sv.bank = 10; sv.au = 0; sv.lm = 0; sv.gu = 0; sv.um = 0; sv.ra = 0; P.goal(); const g = $('goal'); if (g.hidden || !/more Golden Pineapples for /.test(g.textContent)) throw new Error('goal: ' + g.textContent);
+  const sv = P.sv(); sv.bank = 10; sv.au = 0; sv.lm = 0; sv.gu = 0; sv.um = 0; sv.ra = 0; P.goal(); const g = $('goal'); if (g.hidden || !/more Golden Pineapples for the Auto Slingshot/.test(g.textContent)) throw new Error('goal: ' + g.textContent);
   sv.bank = 500; P.goal(); if (!/can buy/.test(g.textContent)) throw new Error('goal2: ' + g.textContent); sv.bank = 0;
 });
 
@@ -711,46 +772,8 @@ await T('pause keys', async () => {
   P.key('Escape'); if (!S.paused) throw new Error('escape did not pause'); P.resume();
 });
 
-await T('pineapples: a stage starts with a set count, each shot uses one, running out ends the stage with stars', async () => {
-  window.__qaAmmo = true; try {
-    await go(1, 1); P.bot = false; const S = P.S; const n0 = S.ammo; if (!(n0 >= 10 && n0 < 40)) throw new Error('pool ' + n0);
-    S.mode = 'intro'; P.penguins.length = 0; S.spawnT = 99; S.cd = 0; const f0 = P.fired; P.flick(0, -1, 2);
-    if (S.ammo !== n0 - 1 || P.fired !== f0 + 1) throw new Error('a shot should use one pineapple: ' + S.ammo);
-    if ($('ammoTxt').textContent === '' || $('ammoPill').hidden) throw new Error('pineapple count not shown');
-    S.ammo = 1; S.cd = 0; P.flick(0, -1, 2); if (S.ammo !== 0) throw new Error('last pineapple');
-    S.cd = 0; const f1 = P.fired; P.flick(0, -1, 2); if (P.fired !== f1) throw new Error('a shot fired with none left');
-    P.step(4, 0.05); if (!S.over) throw new Error('out of pineapples should end the stage');
-    return 'pool ' + n0 + ', one per shot, none left ends the stage';
-  } finally { window.__qaAmmo = false; }
-});
-
-await T('snowballs: stage 3 penguins throw them; shoot one down, a shield soaks one, a hit freezes the cannon 1.5 s', async () => {
-  window.__qaAmmo = true; const sv = P.sv(), sh0 = sv.sh; try {
-    await go(3, 1); P.bot = false; const S = P.S; S.mode = 'run'; S.toSpawn = 9; S.spawned = 0; S.spawnT = 99; P.penguins.length = 0; S.cd = 0; sv.sh = 0; S.snT = 99;
-    const mk = (t) => { P.snow.push({ sx: 100, sy: 200, t, T: 2, r0: 4 }); };
-    mk(1.95); P.step(0.2, 0.02); if (!(S.frz > 0)) throw new Error('a landing snowball should freeze the cannon'); if (S.cd < 1.0) throw new Error('frozen cannon can still fire: cd ' + S.cd);
-    P.step(1.7, 0.05); if (S.cd > 0) throw new Error('cannon still frozen after 1.7 s');
-    sv.sh = 1; mk(1.95); P.step(0.2, 0.02); if (sv.sh !== 0 || S.frz > 0) throw new Error('shield should soak it: sh ' + sv.sh + ' frz ' + S.frz);
-    S.cd = 0; const W2 = window.innerWidth, H2 = window.innerHeight; P.snow.length = 0; P.snow.push({ sx: W2 / 2, sy: H2 * 0.45, t: 0, T: 30, r0: 8 }); P.step(0.02, 0.02);
-    const o = P.pouch(), sy = H2 * 0.45, dx = W2 / 2 - o.x, dy = sy - o.y, l = Math.hypot(dx, dy); P.flick(dx / l, dy / l, 2); P.step(1.0, 0.02);
-    if (P.snow.length) throw new Error('a pineapple should shoot the snowball down');
-    return 'freeze, shield and shoot-down work; snowballs left ' + P.snow.length;
-  } finally { window.__qaAmmo = false; sv.sh = sh0 | 0; }
-});
-
-await T('helpers are gone: an old Auto Slingshot or Lime Launcher in a save does nothing and is not sold', async () => {
-  const sv = P.sv(), a0 = sv.au, l0 = sv.lm; sv.au = 3; sv.lm = 3; try {
-    await go(1, 1); P.bot = false; const f0 = P.fired; P.S.mode = 'run'; P.S.toSpawn = 9; P.S.spawned = 0; P.step(6, 0.033);
-    if (P.fired !== f0 || P.sh.length) throw new Error('a helper threw a pineapple');
-    document.getElementById('game').hidden = true; document.getElementById('title').hidden = false; sv.bank = 5000; $('bShop').click(); await wait(60);
-    const names = [...document.querySelectorAll('#shList .ti b')].map(b => b.textContent); if (names.some(n => /Slingshot|Fling|Better Pineapples|Lime/.test(n))) throw new Error('helpers still sold: ' + names.join());
-    $('cardOk').click(); return 'no helper throws, shop sells ' + names.length + ' items';
-  } finally { sv.au = a0; sv.lm = l0; sv.bank = 0; }
-});
-
 await T('fuzz ' + FUZZ + 's per stage, random actions', async () => {
-  const sv = P.sv(), prog = JSON.parse(JSON.stringify(sv));   /* the cannon bot can clear stages and earn trophies: put the whole save back afterwards so later checks start from the same save as before */
-  sv.gu = 3; sv.um = 3; sv.ra = 2; sv.au = 1; sv.ar = 3; sv.ap = 2; sv.lm = 3; sv.bank = 5000; let clicks = 0, stages = new Set();
+  const sv = P.sv(); sv.gu = 3; sv.um = 3; sv.ra = 2; sv.au = 1; sv.ar = 3; sv.ap = 2; sv.lm = 3; sv.bank = 5000; let clicks = 0, stages = new Set();
   for (const st of [1, 2, 3, 4, 5]) {
     await go(st, 0); P.st('um', 3); P.bot = true; const W = window.innerWidth, H = window.innerHeight;
     for (let i = 0, n = Math.round(FUZZ / 1.5); i < n; i++) {
@@ -774,19 +797,18 @@ await T('fuzz ' + FUZZ + 's per stage, random actions', async () => {
     }
     P.bot = false;
   }
-  P.dropDemo();   /* the bot may leave a shop demo or the bonus roll running (the roll made stepping use the roll's own update); it would put its own copy of the save back later */
-  for (const k of Object.keys(sv)) if (!(k in prog)) delete sv[k]; Object.assign(sv, prog);
   return 'card clicks ' + clicks + ', stages seen ' + [...stages].join(',');
 });
 
 
 await T('shop: a row you cannot buy yet is dimmed and says why', async () => {
-  document.getElementById('game').hidden = true; document.getElementById('title').hidden = false; const sv = P.sv(); sv.bank = 10; sv.gu = 0; $('bShop').click(); await wait(60);
+  document.getElementById('game').hidden = true; document.getElementById('title').hidden = false; const sv = P.sv(); sv.bank = 10; sv.au = 0; sv.ar = 0; sv.lm = 0; $('bShop').click(); await wait(60);
   const rows = [...document.querySelectorAll('#shList .ti')], btn = r => r.querySelector('.sb:not(.try)'), name = r => r.querySelector('b').textContent;
-  const au = rows.find(r => /^Gull Pals/.test(name(r)));
-  if (!/^Need \d+ more$/.test(btn(au).textContent) || btn(au).getAttribute('aria-disabled') !== 'true' || btn(au).disabled) throw new Error('Gull Pals: ' + btn(au).textContent + ' disabled=' + btn(au).disabled);
-  btn(au).click(); await wait(20); if (sv.bank !== 10 || sv.gu) throw new Error('a dimmed Buy still bought (credits ' + sv.bank + ', Gull Pals ' + sv.gu + ')'); if (!btn(document.querySelector('#shList .ti')).classList.contains('nope')) throw new Error('no shake on the dimmed tap');
-  sv.bank = 100; $('cardOk').click(); $('bShop').click(); await wait(60); const au2 = [...document.querySelectorAll('#shList .ti')].find(r => /^Gull Pals/.test(r.querySelector('b').textContent)); if (btn(au2).textContent !== 'Buy 60' || btn(au2).getAttribute('aria-disabled')) throw new Error('affordable row still dimmed: ' + btn(au2).textContent);
+  const au = rows.find(r => /^Auto Slingshot/.test(name(r))), ff = rows.find(r => /^Faster Fling/.test(name(r))), ml = rows.find(r => /^More Limes/.test(name(r)));
+  if (!/^Need 30 more$/.test(btn(au).textContent) || btn(au).getAttribute('aria-disabled') !== 'true' || btn(au).disabled) throw new Error('Auto Slingshot: ' + btn(au).textContent + ' disabled=' + btn(au).disabled);
+  if (btn(ff).textContent !== 'Needs Slingshot' || btn(ml).textContent !== 'Needs Launcher') throw new Error('lock reasons: ' + btn(ff).textContent + ' / ' + btn(ml).textContent);
+  btn(au).click(); await wait(20); if (sv.bank !== 10 || sv.au) throw new Error('a dimmed Buy still bought (credits ' + sv.bank + ', Auto Slingshot ' + sv.au + ')'); if (!btn(document.querySelector('#shList .ti')).classList.contains('nope')) throw new Error('no shake on the dimmed tap');
+  sv.bank = 100; $('cardOk').click(); $('bShop').click(); await wait(60); const au2 = [...document.querySelectorAll('#shList .ti')].find(r => /^Auto Slingshot/.test(r.querySelector('b').textContent)); if (btn(au2).textContent !== 'Buy 40' || btn(au2).getAttribute('aria-disabled')) throw new Error('affordable row still dimmed: ' + btn(au2).textContent);
   const h = Math.round(btn(au2).getBoundingClientRect().height), ht = Math.round(au2.querySelector('.sb.try').getBoundingClientRect().height); sv.bank = 0; $('cardOk').click();
   if (h < 47 || ht < 47) throw new Error('shop buttons are ' + h + ' and ' + ht + ' px tall, under the 48 px floor');
   return 'reasons shown, no dead taps, buttons ' + h + '/' + ht + ' px';
@@ -829,9 +851,9 @@ await T('Danger glow: on by default, off skips, on draws for a penguin near the 
 });
 
 await T('Repeat budget: a cleared stage gets shorter waits between waves, a first play keeps them', async () => {
-  const sv = P.sv(), keep = sv.cleared; const hadDemo = P.demoOn; P.dropDemo(); sv.cleared = 0; await go(2, 1); P.step(0.75, 0.033); const first = P.S.mode;
+  const sv = P.sv(), keep = sv.cleared; sv.cleared = 0; await go(2, 1); P.step(0.75, 0.033); const first = P.S.mode;
   sv.cleared = 2; await go(2, 1); P.step(0.75, 0.033); const again = P.S.mode; sv.cleared = keep;
-  if (first !== 'intro') throw new Error('first play left the wave intro too early: ' + first); if (again !== 'run') throw new Error('a cleared stage still waits: ' + again + ' ' + JSON.stringify({cl:sv.cleared,st:P.S.stage,mt:P.S.modeT,bar:document.getElementById('demoBar').hidden,wv:P.S.wave,sp:P.S.spawned,ts:P.S.toSpawn,pen:P.penguins.length,keep,hadDemo}));
+  if (first !== 'intro') throw new Error('first play left the wave intro too early: ' + first); if (again !== 'run') throw new Error('a cleared stage still waits: ' + again);
   return 'first play still in intro at 0.75 s, cleared stage already running';
 });
 
