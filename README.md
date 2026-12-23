@@ -12,6 +12,12 @@
 
 <p align="left"><img src="assets/logo.png" alt="Pineapple Defense" width="560"></p>
 
+**At a glance**
+
+- **The problem:** A gentle game for kids that most mobile games are not: no ads, purchases, accounts, timers or punishment.
+- **What you get:** Flick pineapples at jealous penguins, try the Pineapple Roll bonus game, collect 21 trophies.
+- **Safe by design:** One file, works in any modern browser, plays offline once loaded.
+
 ## What it is and how it works
 
 A silly, glossy toy-box game for kids of all ages. Penguins march toward your fruit stand and you flick a pineapple from the bottom of the screen: the direction picks the target area, the speed sets the power. It is one self-contained HTML file with no network calls, and it works on phones, tablets and computers.
