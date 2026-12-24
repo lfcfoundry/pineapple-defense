@@ -404,6 +404,17 @@ await T('For grown-ups card: opens from Settings and says what is true', async (
   if ($('cardTitle').textContent !== 'For grown-ups') throw new Error('title ' + $('cardTitle').textContent); $('cardOk').click(); if (!$('cw').hidden) throw new Error('card stayed open'); return 'five statements present';
 });
 
+await T('Load file: a file far too big to be a save is refused before it is read', async () => {
+  document.getElementById('game').hidden = true; document.getElementById('title').hidden = false; $('bSet').click(); await wait(50);
+  const pick = $('svPick'), was = Blob.prototype.text; let read = 0; Blob.prototype.text = function () { read++; return was.call(this); };
+  const give = async (n) => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array(n).fill(65)], 'save.txt')); pick.files = d.files; read = 0; pick.dispatchEvent(new Event('change')); await wait(120); return $('svMsg').textContent; };
+  try {
+    const big = await give(1024 * 1024 + 1); if (read || !/too big/.test(big)) throw new Error('read ' + read + ', said: ' + big);
+    const bad = await give(400); if (read !== 1 || !bad || /too big/.test(bad)) throw new Error('a small file: read ' + read + ', said: ' + bad);
+    return 'refused unread; a small file is still read';
+  } finally { Blob.prototype.text = was; $('cardOk').click(); }
+});
+
 await T('canvas work per frame stays under its ceiling in every stage (counts, not time)', async () => {
   if (typeof CanvasProbe === 'undefined') return 'skipped: the probe was not loaded';
   const CEIL = [0, 1720, 1800, 2370, 3300, 1730], out = [], sv = P.sv(), NF = 45; sv.au = 1; sv.um = 3; sv.ra = 2;   /* 45 frames: the median of counts does not need more (100 took 6.8 s) */
