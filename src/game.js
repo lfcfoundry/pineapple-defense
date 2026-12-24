@@ -2688,6 +2688,7 @@ function wireSettings() {
   $b('svFileLoad').addEventListener('click', function () { pick.click(); });
   pick.addEventListener('change', function () {
     var f = pick.files && pick.files[0]; if (!f) return;
+    if (f.size > 1024 * 1024) { say('That file is too big to be a save file.'); return; }
     f.text().then(load, function () { say('I could not read that file.'); });
   });
 }
