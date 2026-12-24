@@ -4,6 +4,11 @@ What changed in each version of Pineapple Defense, in plain words. Version stamp
 
 Developers: [CHANGELOG-DEV.md](CHANGELOG-DEV.md) has the same versions in three depths (Quick, Details, Deep). Each release below lists the browsers it was tested in; where that was not recorded it says so.
 
+## 2026.12.24.1046
+- Tapping Play no longer loses your saved game: a second Continue button brings back the earlier run while it is further along than the new one.
+- Retrying a lost wave in a friend's challenge now keeps the friend's score and the same penguins.
+- **Tested in:** ungoogled Chromium 156.0.8078.79, Firefox 158.0, WebKitGTK 2.54.5 (MiniBrowser) (one at a time); the shipped minified page: ungoogled Chromium 156.0.8078.79.
+
 ## 2026.12.23.2002
 - Challenge a friend: send a link after clearing a stage, and they play the same penguins to beat your score.
 - **Tested in:** ungoogled Chromium 156.0.8078.79, Firefox 158.0, WebKitGTK 2.54.5 (MiniBrowser) (one at a time); the shipped minified page: ungoogled Chromium 156.0.8078.79.

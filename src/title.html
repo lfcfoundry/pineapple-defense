@@ -189,7 +189,7 @@ html[data-land="1"] .menu{left:calc(-1*var(--side));right:calc(-1*var(--side));t
 html[data-land="1"] .menu .row{display:contents}
 html[data-land="1"] .menu .btn{font-size:16px;min-height:48px;min-width:150px;justify-content:center}html[data-land="1"] .menu .btn-play{font-size:24px;min-height:64px}
 html[data-land="1"] .menu #bPlay{grid-column:1;grid-row:1}html[data-land="1"] .menu #bCont{grid-column:1;grid-row:2}html[data-land="1"] .menu #bRep{grid-column:1;grid-row:3}html[data-land="1"] .menu #bShop{grid-column:1;grid-row:4}
-html[data-land="1"] .menu #bHow{grid-column:3;grid-row:1}html[data-land="1"] .menu #bTro{grid-column:3;grid-row:2}html[data-land="1"] .menu #bSet{grid-column:3;grid-row:3}html[data-land="1"] .menu #bCalm{grid-column:3;grid-row:4}
+.menu #bOld[hidden]{display:none}html[data-land="1"] .menu #bOld{grid-column:1;grid-row:6}html[data-land="1"] .menu #bHow{grid-column:3;grid-row:1}html[data-land="1"] .menu #bTro{grid-column:3;grid-row:2}html[data-land="1"] .menu #bSet{grid-column:3;grid-row:3}html[data-land="1"] .menu #bCalm{grid-column:3;grid-row:4}
 html[data-land="1"] .menu .goal{grid-column:1/-1;grid-row:5;font-size:14px;max-width:70%}
 html[data-land="1"] .card-wrap{left:calc(-1*var(--side));right:calc(-1*var(--side));padding:8px}
 html[data-land="1"] .cbox{zoom:var(--cz);width:calc(min(560px,var(--side)*1.7)/var(--cz))}
@@ -354,6 +354,7 @@ html:not([data-hc="1"])[data-cbar="1"] .prog,html:not([data-hc="1"])[data-cbar="
 <button class="btn btn-play" id="bPlay" type="button">Play</button>
 <div class="row">
 <button class="btn" id="bCont" type="button" disabled title="No saved game yet">Continue</button>
+<button class="btn" id="bOld" type="button" hidden>Continue</button>
 <button class="btn" id="bHow" type="button">How to play</button>
 <button class="btn" id="bTro" type="button">Trophies</button>
 </div>

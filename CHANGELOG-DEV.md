@@ -3,6 +3,17 @@
 What changed in each version, newest first, for developers, in three depths: **Quick** (what changed, one line each), **Details** (the key numbers, with the browser named) and **Deep** (design reasons, tests and what was tried, the complete record). Players read [CHANGELOG.md](CHANGELOG.md), which stays plain words. Version stamps use `year.month.day.HHMM` (US Eastern). Versions before 2026-10-16 had no recorded test browsers; the Deep tier says "not recorded" where that is so. Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE).
 
 
+## 2026.12.24.1046
+
+### Quick
+- Play keeps the run it would write over; a second Continue button returns to it.
+
+### Details
+- Ten new saved numbers (the run's stage, wave and counters). Old saves load unchanged. Reset still clears everything.
+
+### Deep
+- The kept run is replaced only when the current run is at least as far, so repeated Play taps cannot push it out.
+
 ## 2026.12.23.2002
 
 ### Quick

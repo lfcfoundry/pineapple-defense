@@ -163,8 +163,8 @@ function loadAssets() {
 
 /* ---------- save ---------- */
 var kit = SaveKit.create({ key: 'pd-save', prefix: 'PD1', durable: true,
-  schema: { stage: 'int:5', wave: 'int:8', golden: 'int:9999', cheer: 'int:100', cleared: 'int:5', bank: 'int:999999', ach: 'int:1023', au: 'int:1', ar: 'int:3', ap: 'int:2', ac2: 'int:65535', gu: 'int:3', um: 'int:3', ra: 'int:2', run: 'int:99', cd: 'int:1', lm: 'int:3', lh: 'int:1', arc: 'int:2', hc: 'int:1', lt: 'int:1', thr: 'int:99', bs1: 'int:9999', bs2: 'int:9999', bs3: 'int:9999', bs4: 'int:9999', bs5: 'int:9999', rl: 'int:9', tr: 'int:1', sp: 'int:4', bb: 'int:1', bv: 'int:1', hp: 'int:1', fp: 'int:1', ib: 'int:1', tc: 'int:1', sl: 'int:99', sg: 'int:9999', sc: 'int:100', hs: 'int:1', sk: 'int:3', cp: 'int:1', hh: 'int:2', wl: 'int:1', ao: 'int:1', ef: 'int:1', dg: 'int:1', lp: 'int:1', ro: 'int:1' },
-  defaults: { stage: 1, wave: 0, golden: 0, cheer: 100, cleared: 0, bank: 0, ach: 0, au: 0, ar: 0, ap: 0, ac2: 0, gu: 0, um: 0, ra: 0, run: 0, cd: 0, lm: 0, lh: 0, arc: 0, hc: 0, lt: 0, thr: 0, cm: 0, sh: 0, bs1: 0, bs2: 0, bs3: 0, bs4: 0, bs5: 0, rl: 0, tr: 0, sp: 0, bb: 0, bv: 0, hp: 0, fp: 0, ib: 0, tc: 0, sl: 0, sg: 0, sc: 0, hs: 0, sk: 2, sa: 0, cp: 0, hh: 0, wl: 1, ao: 0, ef: 0, dg: 1, lp: 0, ro: 0 } });
+  schema: { stage: 'int:5', wave: 'int:8', golden: 'int:9999', cheer: 'int:100', cleared: 'int:5', bank: 'int:999999', ach: 'int:1023', au: 'int:1', ar: 'int:3', ap: 'int:2', ac2: 'int:65535', gu: 'int:3', um: 'int:3', ra: 'int:2', run: 'int:99', cd: 'int:1', lm: 'int:3', lh: 'int:1', arc: 'int:2', hc: 'int:1', lt: 'int:1', thr: 'int:99', bs1: 'int:9999', bs2: 'int:9999', bs3: 'int:9999', bs4: 'int:9999', bs5: 'int:9999', rl: 'int:9', tr: 'int:1', sp: 'int:4', bb: 'int:1', bv: 'int:1', hp: 'int:1', fp: 'int:1', ib: 'int:1', tc: 'int:1', sl: 'int:99', sg: 'int:9999', sc: 'int:100', hs: 'int:1', oSt: 'int:5', oWv: 'int:8', oGd: 'int:9999', oCh: 'int:100', oSl: 'int:99', oSg: 'int:9999', oSc: 'int:100', oRun: 'int:99', oCd: 'int:1', oRl: 'int:9', sk: 'int:3', cp: 'int:1', hh: 'int:2', wl: 'int:1', ao: 'int:1', ef: 'int:1', dg: 'int:1', lp: 'int:1', ro: 'int:1' },
+  defaults: { stage: 1, wave: 0, golden: 0, cheer: 100, cleared: 0, bank: 0, ach: 0, au: 0, ar: 0, ap: 0, ac2: 0, gu: 0, um: 0, ra: 0, run: 0, cd: 0, lm: 0, lh: 0, arc: 0, hc: 0, lt: 0, thr: 0, cm: 0, sh: 0, bs1: 0, bs2: 0, bs3: 0, bs4: 0, bs5: 0, rl: 0, tr: 0, sp: 0, bb: 0, bv: 0, hp: 0, fp: 0, ib: 0, tc: 0, sl: 0, sg: 0, sc: 0, hs: 0, oSt: 0, oWv: 0, oGd: 0, oCh: 0, oSl: 0, oSg: 0, oSc: 0, oRun: 0, oCd: 0, oRl: 0, sk: 2, sa: 0, cp: 0, hh: 0, wl: 1, ao: 0, ef: 0, dg: 1, lp: 0, ro: 0 } });
 var sv = kit.load() || kit.validate({});
 function normSv() {
 sv.ach = sv.ach | 0; sv.au = sv.au | 0; sv.ar = sv.ar | 0; sv.ap = sv.ap | 0; sv.ac2 = sv.ac2 | 0; sv.gu = sv.gu | 0; sv.um = sv.um | 0; sv.ra = sv.ra | 0; sv.run = sv.run | 0; sv.cd = sv.cd | 0; sv.lm = sv.lm | 0;
@@ -185,10 +185,24 @@ function mx(f) { return W * (sv.lh ? 1 - f : f); }
 var AIMW = 0, RESUME_S = 3;   /* no lock-on (v2): a shot goes exactly where you aim */
 applyPrefs();
 var btnCont = $('bCont');
+/* The kept game: Play starts over from stage 1, and the run it would write over is set aside here until the new one gets as far. */
+var OLD_KEYS = ['stage', 'wave', 'golden', 'cheer', 'sl', 'sg', 'sc', 'run', 'cd', 'rl'], OLD_AS = ['oSt', 'oWv', 'oGd', 'oCh', 'oSl', 'oSg', 'oSc', 'oRun', 'oCd', 'oRl'];
+function farK(st, wv) { return (st | 0) * 10 + (wv | 0); }
+function hasRun() { return sv.wave > 0 || sv.stage > 1; }
+function oldAhead() { return sv.oSt > 0 && farK(sv.oSt, sv.oWv) > farK(sv.stage, sv.wave); }
+function keepOld() { if (!hasRun() || (sv.oSt > 0 && farK(sv.stage, sv.wave) < farK(sv.oSt, sv.oWv))) return; OLD_KEYS.forEach(function (k, i) { sv[OLD_AS[i]] = sv[k] | 0; }); }
+function backToOld() {
+  if (!oldAhead()) return;
+  OLD_KEYS.forEach(function (k, i) { var t = sv[k] | 0; sv[k] = sv[OLD_AS[i]] | 0; sv[OLD_AS[i]] = t; });
+  if (!(sv.oWv > 0 || sv.oSt > 1)) sv.oSt = 0;
+  kit.save(sv); updateContinue(); continueGame();
+}
+function contText(st, wv) { return 'Continue: stage ' + st + (wv >= NWAVES ? ', boss' : ', wave ' + ((wv | 0) + 1)); }
 function updateContinue() {
+  var bo = $('bOld'); bo.hidden = !oldAhead(); if (!bo.hidden) bo.textContent = contText(sv.oSt, sv.oWv);
   var can = sv.wave > 0 || sv.stage > 1;
   btnCont.disabled = !can;
-  btnCont.textContent = can ? 'Continue: ' + (sv.stage > 1 ? 'stage ' + sv.stage + (sv.wave > 0 ? ', ' : '') : '') + (sv.wave >= NWAVES ? 'boss' : sv.wave > 0 ? 'wave ' + (sv.wave + 1) : '') : 'Continue';
+  btnCont.textContent = can ? contText(sv.stage, sv.wave) : 'Continue';
   btnCont.title = can ? 'Pick up where you left off' : 'No saved game yet';
   $('bRep').disabled = !(sv.cleared >= 1); if (typeof SHOP === 'object') updateGoal();
 }
@@ -801,7 +815,7 @@ function drawAutoMark() {
 /* ---------- waves and penguins ---------- */
 function effW() { return S.wave + (S.stage - 1) * 2; }
 function beginWave(n) {
-  S.wave = n; S.spawned = 0; S.toSpawn = WAVE_N[n - 1]; S.spawnT = 0.6; S.bumps = 0; S.pt = false;
+  S.rndW = S.rnd && S.rnd.at ? S.rnd.at() : 0; S.kosW = S.kos | 0; S.wave = n; S.spawned = 0; S.toSpawn = WAVE_N[n - 1]; S.spawnT = 0.6; S.bumps = 0; S.pt = false;
   if (n >= NWAVES - 1) S.fishT = Math.min(S.fishT, 2.2);   /* the last two waves of a stage start the fish early */
   S.mode = 'intro'; S.modeT = 0;
   if (n === 1 && !demo) banner('Stage ' + S.stage + '\n' + STAGES[S.stage].title, seen() ? 1500 : 2300);
@@ -1025,7 +1039,7 @@ function showClear(title, body, label, go) {
   var again = function () { showClear(title, body, label, go); };
   showCard(title, body, label, go, 'Title', null, S.whole ? 'Challenge a friend' : null, function () { sendLink(); again(); });
 }
-function seeded(a) { return function () { var t; a = a + 0x6D2B79F5 | 0; t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seeded(a) { var f = function () { var t; a = a + 0x6D2B79F5 | 0; t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.at = function (v) { if (v !== undefined) a = v; return a; }; return f; }
 function readLink() {
   var m = /^#beat=([1-9])\.(\d{1,9})\.(\d{1,4})\.(\d{1,4})$/.exec(location.hash);
   return m && +m[1] <= NSTAGES ? { stage: +m[1], seed: +m[2], kos: +m[3], spare: +m[4] } : null;
@@ -1047,7 +1061,8 @@ function friendResult() {
   var f = S.friend, k = S.kos | 0, l = S.left | 0, d = k - f.kos || l - f.spare;
   return (d > 0 ? 'You win! ' : d < 0 ? 'Your friend wins this one. ' : 'A dead tie! ') + 'You: ' + scoreText(k, l) + '. Friend: ' + scoreText(f.kos, f.spare) + '.';
 }
-function retryWave() { var w = S.inBoss ? NWAVES : S.wave - 1, g = S.golden; startStage({ stage: S.stage, wave: w, golden: g, cheer: 60, replay: S.replay }); run(); }
+/* in a friend's challenge a retried wave keeps the friend's score and brings the same penguins again, counted from where the wave began */
+function retryWave() { var w = S.inBoss ? NWAVES : S.wave - 1, g = S.golden, f = S.friend, sd = S.seed, r = S.rndW, k = S.kosW; startStage({ stage: S.stage, wave: w, golden: g, cheer: 60, replay: S.replay, seed: f ? sd : null, friend: f }); if (f) { S.rnd.at(r); S.kos = S.kosW = k; S.rndW = r; } run(); }
 /* after a finished run: keep everything and go again, or wipe the save (trophies stay) */
 var runEndText = '';
 function runEndCard() { showCard('You did it!', runEndText, 'Save and restart', startAgain, 'Save and go to title', function () { kit.save(sv); toTitle(); }, 'Reset completely', confirmReset); $('gBtn3').classList.add('quiet'); }
@@ -1079,7 +1094,7 @@ function confirmReset() {
 }
 function doReset() {
   resetBackup = JSON.parse(JSON.stringify(sv));
-  sv.bank = 0; sv.au = 0; sv.ar = 0; sv.ap = 0; sv.gu = 0; sv.um = 0; sv.ra = 0; sv.run = 0; sv.cd = 0; sv.rl = 0; sv.lm = 0; sv.bs1 = sv.bs2 = sv.bs3 = sv.bs4 = sv.bs5 = 0; sv.sl = 0; sv.stage = 1; sv.wave = 0; sv.golden = 0; sv.cheer = 100; sv.cleared = 0;
+  sv.bank = 0; sv.au = 0; sv.ar = 0; sv.ap = 0; sv.gu = 0; sv.um = 0; sv.ra = 0; sv.run = 0; sv.cd = 0; sv.rl = 0; sv.lm = 0; sv.bs1 = sv.bs2 = sv.bs3 = sv.bs4 = sv.bs5 = 0; sv.sl = 0; sv.oSt = 0; sv.stage = 1; sv.wave = 0; sv.golden = 0; sv.cheer = 100; sv.cleared = 0;
   kit.save(sv); updateContinue();
   showCard('Fresh start!', 'Everything is cleared and your trophies stayed. Ready to play from the beginning?', 'Play', function () { resetBackup = null; startAgain(); }, 'Undo reset', undoReset);
 }
@@ -1141,7 +1156,7 @@ function waveClear() {
 function startBoss() {
   var CH = CHAMP[S.stage];
   if (CN_ON) cnBossPocket();
-  S.inBoss = true; S.mode = 'bossIntro'; S.modeT = 0; S.bossHp = CH.hp; S.bossMax = CH.hp; S.boss = null; S.spawnT = 2.5; S.wave = NWAVES; S.pt = false;
+  S.rndW = S.rnd && S.rnd.at ? S.rnd.at() : 0; S.kosW = S.kos | 0; S.inBoss = true; S.mode = 'bossIntro'; S.modeT = 0; S.bossHp = CH.hp; S.bossMax = CH.hp; S.boss = null; S.spawnT = 2.5; S.wave = NWAVES; S.pt = false;
   banner(CH.rank + ' Champion\n' + CH.n.replace('Grand Champion ', '') + '!', 2300);
 }
 function spawnBoss() {
@@ -2613,12 +2628,13 @@ $('gBtn2').textContent = 'Title';
 window.addEventListener('resize', function () { if (gameEl.hidden === false) { resize(); if (!running) { draw(); } } });
 
 function start() {
-  sv.sl = 0; govReset();
+  keepOld(); sv.sl = 0; govReset();
   if (sv.stage > 1 || sv.wave > 0) { sv.run = 0; sv.cd = 0; sv.rl = 0; kit.save(sv); }
   titleEl.hidden = true; gameEl.hidden = false;
   loadAssets().then(function () { resize(true); startStage(); run(); });
 }
 $('bPlay').addEventListener('click', start);
+$('bOld').addEventListener('click', backToOld);
 
 /* ---------- one open copy at a time (TabGuard, from JS-modules) ---------- */
 /* Two tabs would each save the whole game and the last writer would win. The second copy plays without saving and offers "Use this tab". */
