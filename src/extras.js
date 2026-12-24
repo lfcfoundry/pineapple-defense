@@ -166,7 +166,7 @@ function drawBrolly(x, y, r, open, col, rot) {
   }
   ctx.restore();
 }
-/* the open canopy is painted once per colour and size; opening is a scale about the foot of the stick */
+/* the open canopy is painted once per color and size; opening is a scale about the foot of the stick */
 var BROLLY = {};
 function brollyCanvas(ci, r) {
   var key = ci + 'x' + Math.round(r) + 'x' + DPR, c = BROLLY[key], g, c0, pw = Math.ceil(r * 2.5), ph = Math.ceil(r * 2.9);
@@ -200,7 +200,7 @@ function closedUmb(ci) {
 function drawUmbrellas() {
   var i, u, o, e, s, al, op, wob;
   for (i = 0; i < S.umL; i++) {
-    /* closed umbrellas lie on the table next to the sling: one small cached sprite per colour */
+    /* closed umbrellas lie on the table next to the sling: one small cached sprite per color */
     var x = mx(0.345 + i * 0.04), y = H * 0.881, cu = closedUmb(i % 3);
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.09 + i * 0.05); ctx.drawImage(cu, -cu.width / DPR / 2, -cu.height / DPR / 2, cu.width / DPR, cu.height / DPR); ctx.restore();
   }
