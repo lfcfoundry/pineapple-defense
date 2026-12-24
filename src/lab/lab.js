@@ -154,6 +154,7 @@ var LAB0 = { aim: SK_AIM, g: SK_G, kz: SK_KZ, inc: SK_INC, rb: SK_RB, balls: SK_
      No aiming phase: the pineapple fires the moment you tap (Tap) or the moment a swipe has moved 4 % up (Swipe), straight at that spot or direction, fast and almost flat. It hits anything it meets on the
      way (swept check), pushes the penguin back up the lane, bounces off at half speed, and a tumbling penguin knocks the next one (up to 6, "x2!"). Hit pause, a small shake, slow motion on the last penguin
      of a wave, and a faint ghost of the last shot. No aim lock, no aim assist, no sound, nothing punishing. Two 60 s rounds, random order, Fun? Easy?, then a copy-paste report. Nothing is saved or sent. */
+  CN_ON = false;   /* the tester keeps its own cannon (the shipped one is for the real game) */
   var SH = null, shCalmWas = false, shSave = null, shOv = null, shCtx = null, shGhost = null, balls = [], shPid = null;
   var SPEED = 2.2, GRAV = 0.9, BOUNCE = 0.5, LIFE = 0.6, PUSH = 0.55, DECAY = 4.5, CHAIN_MAX = 6, SWIPE = 0.04, CD = 0.35;
   /* Pineapple types (tester): each shot in the puzzle round comes from a fixed queue shown in the counter row. */
