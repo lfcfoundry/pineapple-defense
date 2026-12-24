@@ -55,7 +55,8 @@ async function gz(u8){const cs=new CompressionStream('gzip');const w=cs.writable
 const px=()=>{const c=P.shot?P.shot():cv;return c.getContext('2d').getImageData(0,0,c.width,c.height).data};   /* the WebGL layer draws on several canvases; __pd.shot() puts them together (it is the plain canvas when WebGL is off) */
 if(P.warm){P.warm();await new Promise(r=>setTimeout(r,1500))}   /* the canvas HUD painters start when the browser is idle; start them by hand so both builds are read in the same state */
 for(const st of [1,2,3,4,5]){await P.go(st,3,true)} await new Promise(r=>setTimeout(r,4000));
-for(const st of [1,2,3,4,5]){let s=777+st;Math.random=function(){s=(s*1664525+1013904223)>>>0;return s/4294967296};
+let T=100000;performance.now=()=>T;Date.now=()=>T;   /* freeze the clock: the resting cannon breathes by the clock, so two builds would otherwise be caught at different moments */
+for(const st of [1,2,3,4,5]){T=100000+st*1000;let s=777+st;Math.random=function(){s=(s*1664525+1013904223)>>>0;return s/4294967296};
  await P.go(st,3,true);P.step(0.033,0.033,1);const a=px().slice();const ga=await gz(new Uint8Array(a.buffer));P.step(30*0.033,0.033,0);const b=px();const gb=await gz(new Uint8Array(b.buffer));let gc='';if(window.__LONG){P.step(8,0.033,0);const c=px();gc=await gz(new Uint8Array(c.buffer))}out[st]={w:cv.width,h:cv.height,a:ga,b:gb,c:gc}}
 return out""") % ('true' if os.environ.get('LONG') else 'false')
 

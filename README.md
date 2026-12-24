@@ -59,7 +59,7 @@ LFC Foundry is a home for free, open source games and apps that each live in a s
 
 | One file | Start-up | Next stage | Tested in |
 |---|---|---|---|
-| 2.4 MB with all art and code, no network calls | 113 ms to a finished start (Chromium, median of 9) | 6.1 ms of page code to start stages 2 to 5 | Chromium, Firefox and WebKitGTK |
+| 1.4 MB with all art and code, no network calls | 113 ms to a finished start (Chromium, median of 9) | 6.1 ms of page code to start stages 2 to 5 | Chromium, Firefox and WebKitGTK |
 
 Silent by design: with no sound, the game is a visual and tactile experience with less stimulation for players with sensory challenges, and you can play anywhere with nothing to mute.
 
@@ -143,7 +143,7 @@ Everything is one self-contained HTML file built from `src/`. There are no runti
 - Icons: `python3 -I tools/make_icons.py` regenerates `src/sprites/icons.svg` and the standalone files in `docs/icons/`.
 - Speed guard: `node tools/speed_guard.js <chromium|firefox|webkit> before.html after.html` takes turns between two builds in one test browser and prints start-up times with the 5% verdict (needs `npm i --no-save puppeteer-core`; see the file header).
 - Picture gate: `python3 -I tools/picture_gate.py before.html after.html` compares two builds in the three test browsers in about 60 seconds (99.5% of pixels within 3 of 255; needs numpy). Use it for look-only changes; the full run below stays the release gate.
-- Pictures and speed: the 77 pre-drawn sprites are lossy WebP data inside the page (no color profile, 2.6 MB page); Chromium decodes them in background workers, and the 384 pixel copies are let go on phone-sized screens. The speed report panel comes from the vendored `field-report` module and the quality governor from `fx-governor` (both from JS-modules, see `src/vendor/`).
+- Pictures and speed: the 77 pre-drawn sprites are lossy WebP data inside the page (no color profile, animation frames sharing tiles, 1.4 MB page); Chromium decodes them in background workers, and the 384 pixel copies are let go on phone-sized screens. The speed report panel comes from the vendored `field-report` module and the quality governor from `fx-governor` (both from JS-modules, see `src/vendor/`).
 - Checks: `python3 -I tools/qa.py` (add `--ff` for Firefox). Release: `python3 -I tools/release.py`.
 - Test browsers: Firefox 158.0, ungoogled Chromium 156.0.8078.79 and WebKitGTK 2.54.5 (MiniBrowser), one at a time. GNOME Web was a fourth test browser until 2026-10-24 and is no longer used. The changelog lists what each release was tested in, and says "not recorded" where that was not noted. Targets: Android Chrome, Firefox and Chromium-based desktop browsers.
 
