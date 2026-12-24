@@ -809,15 +809,15 @@ function beginWave(n) {
   if (n === 1 && (sv.au || sv.lm) && !demo && sv.hh < 2) { sv.hh++; saveSoon(); toast('Your helpers join in after your first throw each round!', 3.4); }
 }
 function spawn() {
-  var w = effW(), lane;
-  do { lane = Math.floor(Math.random() * (CN_ON ? 7 : 5)); } while (lane === S.lastLane);
+  var w = effW(), lane, R = S.rnd || Math.random;
+  do { lane = Math.floor(R() * (CN_ON ? 7 : 5)); } while (lane === S.lastLane);
   S.lastLane = lane;
   var pAd = w < 3 ? 0 : Math.min(0.5, 0.12 * (w - 2));
-  var kind = Math.random() < pAd ? 'ad' : 'rh';
+  var kind = R() < pAd ? 'ad' : 'rh';
   var base = 0.07 + 0.006 * w;
-  var sx0 = (CN_ON ? (lane - 3) * 0.28 : (lane - 2) * 0.4) + (Math.random() - 0.5) * 0.06;
+  var sx0 = (CN_ON ? (lane - 3) * 0.28 : (lane - 2) * 0.4) + (R() - 0.5) * 0.06;
   penguins.push({ id: ++S.id, kind: kind, xn: sx0, x0: sx0, p: 0.05, v: base * (kind === 'ad' ? 1.3 : 1),
-    st: 'walk', t: 0, mood: 'happy', ph: Math.random() * 6, av: 0, base: base, hp: 1, ev: 0, side: Math.random() < 0.5 ? -1 : 1, hat: false, puff: 0, a: 1, gear: rollGear() });
+    st: 'walk', t: 0, mood: 'happy', ph: R() * 6, av: 0, base: base, hp: 1, ev: 0, side: R() < 0.5 ? -1 : 1, hat: false, puff: 0, a: 1, gear: rollGear(R) });
   S.spawned++; S.tot = (S.tot | 0) + 1;
 }
 function bump(pg) {
@@ -1003,6 +1003,8 @@ function startStage(from) {
   var st = from && from.stage >= 1 && from.stage <= NSTAGES ? from.stage : 1;
   newState(); cnReset(); S.stage = st; document.documentElement.setAttribute('data-st', String(st)); buildBg(); bgNext = null; bgJob++; S.replay = !!(from && from.replay); if (!demo) lastBuy = null;
   S.t = 0;
+  S.whole = !demo && !(from && from.wave > 0);   /* only a stage played from its first wave can be sent to a friend */
+  if (!demo) { S.seed = from && from.seed != null ? from.seed : Math.floor(Math.random() * 1e9); S.rnd = seeded(S.seed); S.friend = from && from.friend || null; }
   if (CN_ON) cnPool(st);
   elBanner.hidden = true;
   elHint.hidden = !!(from && (from.wave > 0 || from.stage > 1));
@@ -1018,6 +1020,33 @@ function landTip() {
   sv.lp = 1; kit.save(sv); elLandTip.hidden = false; setTimeout(function () { elLandTip.hidden = true; }, 7000);
 }
 function continueGame() { govReset(); titleEl.hidden = true; gameEl.hidden = false; loadAssets().then(function () { resize(true); startStage(sv); run(); }); }
+/* ---------- send a stage to a friend: the link carries the stage, the seed that sets the penguins' lanes, kinds and hats, and your score. Nothing is sent anywhere; the friend's page reads it from the address. ---------- */
+function showClear(title, body, label, go) {
+  var again = function () { showClear(title, body, label, go); };
+  showCard(title, body, label, go, 'Title', null, S.whole ? 'Challenge a friend' : null, function () { sendLink(); again(); });
+}
+function seeded(a) { return function () { var t; a = a + 0x6D2B79F5 | 0; t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function readLink() {
+  var m = /^#beat=([1-9])\.(\d{1,9})\.(\d{1,4})\.(\d{1,4})$/.exec(location.hash);
+  return m && +m[1] <= NSTAGES ? { stage: +m[1], seed: +m[2], kos: +m[3], spare: +m[4] } : null;
+}
+function scoreText(kos, spare) { return kos + ' penguins cheered, ' + spare + ' pineapples to spare'; }
+function sendLink() {
+  var url = (/^https?:/.test(location.protocol) ? location.href.split('#')[0] : 'https://lfcfoundry.github.io/pineapple-defense/play/') + '#beat=' + [S.stage, S.seed, S.kos | 0, Math.min(9999, S.left | 0)].join('.'), text = 'Can you beat me on stage ' + S.stage + ' of Pineapple Defense? ' + scoreText(S.kos | 0, S.left | 0) + '.';
+  function copy() { if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(function () { toast('Link copied. Paste it to a friend.', 3); }, function () { window.prompt('Copy this link', url); }); else window.prompt('Copy this link', url); }
+  if (navigator.share) navigator.share({ text: text, url: url }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy();
+}
+function friendStart(f) {
+  titleEl.hidden = true; gameEl.hidden = false;
+  loadAssets().then(function () {
+    resize(true); startStage({ stage: f.stage, wave: 0, golden: 0, cheer: 100, replay: true, seed: f.seed, friend: f }); draw(); hud();
+    showCard('A friend dares you!', 'Stage ' + f.stage + ', the same penguins in the same order. Your friend: ' + scoreText(f.kos, f.spare) + '. Your saved game is safe.', 'Play', function () { run(); }, 'Not now');
+  });
+}
+function friendResult() {
+  var f = S.friend, k = S.kos | 0, l = S.left | 0, d = k - f.kos || l - f.spare;
+  return (d > 0 ? 'You win! ' : d < 0 ? 'Your friend wins this one. ' : 'A dead tie! ') + 'You: ' + scoreText(k, l) + '. Friend: ' + scoreText(f.kos, f.spare) + '.';
+}
 function retryWave() { var w = S.inBoss ? NWAVES : S.wave - 1, g = S.golden; startStage({ stage: S.stage, wave: w, golden: g, cheer: 60, replay: S.replay }); run(); }
 /* after a finished run: keep everything and go again, or wipe the save (trophies stay) */
 var runEndText = '';
@@ -1072,8 +1101,12 @@ function endStage(win) {
     if (S.tro) collectTro(true);
     while (S.tq.length) { S.tro = { id: S.tq.shift(), t: 0 }; collectTro(true); }
     sv['bs' + st] = Math.max(sv['bs' + st] | 0, Math.min(9999, S.golden));
+    if (S.replay && S.friend) {
+      var fr = S.friend; kit.save(sv); showCard('Stage ' + st + ' clear!', friendResult(), 'Send yours back', function () { sendLink(); toTitle(); }, 'Title', null, 'Try again', function () { startStage({ stage: st, wave: 0, golden: 0, cheer: 100, replay: true, seed: fr.seed, friend: fr }); run(); });
+      return;
+    }
     if (S.replay) {
-      kit.save(sv); showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples (your best here: ' + sv['bs' + st] + '). Your saved game is safe.', 'Play it again', function () { startStage({ stage: st, wave: 0, golden: 0, cheer: 100, replay: true }); run(); }, 'Title');
+      kit.save(sv); showClear('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples (your best here: ' + sv['bs' + st] + '). Your saved game is safe.', 'Play it again', function () { startStage({ stage: st, wave: 0, golden: 0, cheer: 100, replay: true }); run(); }, 'Title');
       return;
     }
     sv.sl = 0; sv.golden = 0; sv.wave = 0; sv.cheer = 100; sv.cleared = Math.max(sv.cleared, st); sv.stage = last ? 1 : st + 1;
@@ -1082,7 +1115,7 @@ function endStage(win) {
     if (!last) prebuildBg(st + 1);
     if (last) runEndCard();
     else if (st === NSTAGES - 1 && rollsLeft() > 0) showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Bonus game time: Pineapple Roll!', 'Roll for bonus credits', function () { startSkee(true); }, 'Skip to stage ' + (st + 1), function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
-    else showCard('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Next up: ' + STAGES[st + 1].title.replace('\n', ' ') + '.', 'Next stage', function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
+    else showClear('Stage ' + st + ' clear!', starTxt + CH.n + ' is happy and heads home! You got ' + S.golden + ' Golden Pineapples.' + more + ' Next up: ' + STAGES[st + 1].title.replace('\n', ' ') + '.', 'Next stage', function () { startStage({ stage: st + 1, wave: 0, golden: 0, cheer: 100 }); run(); });
   } else {
     var lk = S.stage + ':' + (S.inBoss ? 'b' : S.wave); lossN = lk === lossKey ? lossN + 1 : 1; lossKey = lk;
     if (lossN >= 2 && !sv.ao && !S.replay && !littleOn()) {   /* the same wave twice: offer help once, as a choice, never again */
@@ -2649,7 +2682,7 @@ $('bHow').addEventListener('click', function () {
   var b = $('cardBody'), r = b.querySelector('.tl'); if (!r || b.querySelector('#tourBtn')) return;
   var p = document.createElement('button'); p.type = 'button'; p.className = 'btn'; p.id = 'tourBtn'; p.textContent = 'Play the tour'; p.addEventListener('click', function () { $('cardOk').click(); tourStart(); }); b.appendChild(p);
 });
-if (location.hash !== '#qa' && !sv.tr && !sv.thr && !sv.cleared && !(sv.stage > 1)) setTimeout(function () { if (!twin) tourStart(true); }, 900);
+if (location.hash !== '#qa' && !readLink() && !sv.tr && !sv.thr && !sv.cleared && !(sv.stage > 1)) setTimeout(function () { if (!twin) tourStart(true); }, 900);
 btnCont.addEventListener('click', function () { if (!btnCont.disabled) continueGame(); });
 
 /* ---------- save code and file (Settings card) ---------- */
@@ -2847,11 +2880,13 @@ $('bShop').addEventListener('click', fillShop);
 
 /* test hook, only with #qa in the address */
 var qa = null;
+(function () { var f = readLink(); if (f) setTimeout(function () { if (!twin) friendStart(f); }, 60); })();
+window.addEventListener('hashchange', function () { if (readLink()) location.reload(); });
 if (location.hash === '#qa') {
   qa = window.__pd = { get snow() { return cnSnow; }, get demoOn() { return !!demo; }, dropDemo: function () { toTitle(); }, get boot() { return BOOT_MS; }, set trimW(v) { TRIM_W = v; }, get bigKept() { var n = 0, r = 0; Object.keys(IMG).forEach(function (k) { Object.keys(IMG[k]).forEach(function (m) { var im = IMG[k][m]; if (im) { if (im._rel) r++; else n++; } }); }); return { kept: n, released: r, w: cv.width }; }, get bgAhead() { return !!bgNext; }, get bgHash() { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, h = 0, i; for (i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0; return h; }, lose: function () { S.cheer = 0; endStage(false); }, twinTest: function (on) { twin = !!on; if (on) twinCard(); }, get twin() { return twin; }, ctxLost: ctxLost, ctxCardOpen: function () { return ctxCard; }, wake: function () { return { sup: !!(wk && wk.supported), held: !!(wk && wk.held), want: wakeOn(), idle: !!(wk && wk.idle), refusals: wk ? wk.refusals : 0 }; }, tour: tourStart, choice: throwChoice, pouch: function () { return pouchPos(); }, snap: function () { return { sl: sv.sl, sg: sv.sg, sc: sv.sc }; }, cont: function () { titleEl.hidden = true; gameEl.hidden = false; startStage(sv); run(); }, pause: function () { pause(); }, backArmed: function () { return !$('bcGuard').hidden; }, backOk: BackClose.supported, rsg: function () { return rsg(); }, rollGear: function () { return rollGear(); }, stap: function (x, y) { return sceneTap({ x: x, y: y }); }, get sc() { return S.sc; }, zone: function (i) { var z = ZONES[stageNo()][i]; return zoneHit({ x: z.x * W, y: z.y * H }); }, fish: function () { return tryDrop(); }, go: function (st, w, idle) { titleEl.hidden = true; gameEl.hidden = false; return loadAssets().then(function () { resize(true); startStage({ stage: st, wave: w, golden: 0, cheer: 100 }); if (!idle) run(); }); }, bgAlpha: function () { var d = bg.getContext('2d').getImageData(0, 0, bg.width, bg.height).data, m = 255, i; for (i = 3; i < d.length; i += 4) if (d[i] < m) m = d[i]; return m; }, idleLoop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; }, bot: false, sv: function () { return sv; }, scale: function (v) { timeScale = v; }, center: function (pg) { return penCenter(pg); }, hp: function (x, y, id) { return penAt({ x: x, y: y }); }, holdOn: function () { return !!hold; }, fpsTxt: function () { return elFps ? elFps.textContent : ''; }, get S() { return S; }, get penguins() { return penguins; },
     /* fast-forward without waiting for frames: sec game seconds in steps of dt, drawing every `every` steps (0 = never, one final draw) */
     step: function (sec, dt, every, lazy) { var n = Math.round(sec / (dt || 0.033)), i, d = dt || 0.033; calm = root.getAttribute('data-calm') === '1';   /* the page's own frame reads Calm like this; stepping by hand does too, so a check never sees a stale value */ for (i = 0; i < n; i++) { if (hold) holdTick(); if (K) updateSkee(d); else update(d); if (every && i % every === 0) { if (K) { drawSkee(); hudSkee(); } else { draw(); hud(); } } } if (lazy) return; if (K) { drawSkee(); hudSkee(); } else { draw(); hud(); } }, get timeScale() { return timeScale; }, get cb() { return CB; }, warm: function () { CH.started = true; chStart(); }, get bits() { return bits.length; }, get shots() { return shots.length; }, get rings() { return rings.length; }, pause: pause, resume: function () { hideCard(); resume(); }, runK: runK, key: function (k) { document.dispatchEvent(new KeyboardEvent('keydown', { key: k })); },
-    img: function () { return IMG; }, win: function () { endStage(true); }, flick: function (dx, dy, spd) { var o = pouchPos(); throwAt(o.x, o.y, dx, dy, spd); if (CN_ON) cnPendFlush(); }, get sh() { return shots; }, get fired() { return cnFired; }, demo: startDemo, replay: startReplay, get dm() { return demo; }, tick: function () { return demo; }, goal: updateGoal, undoShop: function () { var u = document.querySelector('#shUndo'); if (u) u.click(); }, fillShop: fillShop, raid: callRaid, st: function (k, v) { sv[k] = v; S.umL = sv.um; S.raL = RAID_N[sv.ra] || 0; }, gull: function () { S.fish = []; var ok = tryDrop(); return ok; }, endSk: function (v) { K.lastV = v; K.balls = 0; endSkee(); }, cmb: function (n, src) { var i; curSrc = src === 3 ? 2 : (src || 2); for (i = 0; i < n; i++) cmbHit(W * 0.5, H * 0.5); curSrc = 1; if (src === 3) cmbHit(W * .5, H * .5); }, give: function (k) { spawnPU(k); }, award: award, collect: function () { collectPU(); collectTro(false); }, skee: startSkee, get K() { return K; }, roll: skeeRoll, plan: function (dx, dy, spd) { return skLaunch({ dx: dx, dy: dy, spd: spd }); }, sim: function (dx, dy, spd, dA, dF) { var h = skSim(skLaunch({ dx: dx, dy: dy, spd: spd }, dA, dF)); return h ? h.v : 0; }, get H() { return SK_HOLES; }, tap: function (x, y) { var o = pouchPos(); throwAt(o.x, o.y, x - o.x, y - o.y, 1.5, { x: x, y: y }); } };
+    img: function () { return IMG; }, friend: friendStart, win: function () { endStage(true); }, flick: function (dx, dy, spd) { var o = pouchPos(); throwAt(o.x, o.y, dx, dy, spd); if (CN_ON) cnPendFlush(); }, get sh() { return shots; }, get fired() { return cnFired; }, demo: startDemo, replay: startReplay, get dm() { return demo; }, tick: function () { return demo; }, goal: updateGoal, undoShop: function () { var u = document.querySelector('#shUndo'); if (u) u.click(); }, fillShop: fillShop, raid: callRaid, st: function (k, v) { sv[k] = v; S.umL = sv.um; S.raL = RAID_N[sv.ra] || 0; }, gull: function () { S.fish = []; var ok = tryDrop(); return ok; }, endSk: function (v) { K.lastV = v; K.balls = 0; endSkee(); }, cmb: function (n, src) { var i; curSrc = src === 3 ? 2 : (src || 2); for (i = 0; i < n; i++) cmbHit(W * 0.5, H * 0.5); curSrc = 1; if (src === 3) cmbHit(W * .5, H * .5); }, give: function (k) { spawnPU(k); }, award: award, collect: function () { collectPU(); collectTro(false); }, skee: startSkee, get K() { return K; }, roll: skeeRoll, plan: function (dx, dy, spd) { return skLaunch({ dx: dx, dy: dy, spd: spd }); }, sim: function (dx, dy, spd, dA, dF) { var h = skSim(skLaunch({ dx: dx, dy: dy, spd: spd }, dA, dF)); return h ? h.v : 0; }, get H() { return SK_HOLES; }, tap: function (x, y) { var o = pouchPos(); throwAt(o.x, o.y, x - o.x, y - o.y, 1.5, { x: x, y: y }); } };
 }
 FR.mark('game-script-ready');
 var BOOT_MS = Math.round(performance.now());   /* time from page start until the game's code finished starting (the Test Lab shows it) */

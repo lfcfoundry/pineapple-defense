@@ -67,6 +67,8 @@ See the [about page](https://lfcfoundry.github.io/pineapple-defense/) for screen
 
 ## How to play
 
+**Challenge a friend:** after clearing a stage, send a link. Your friend plays the same penguins in the same order and sees who did better. Each of you keeps your own upgrades. The game still makes no network connection of its own.
+
 A short picture tour shows the first time you open the game (you can skip it, and replay it from **How to play**).
 
 1. **Tap** where you want to hit and the cannon fires there (or choose **Swipe** in Settings). Each stage gives you a set number of pineapples.

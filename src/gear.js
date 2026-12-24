@@ -93,15 +93,16 @@ function gearSvg(d) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'
 function gearJobs(push) {
   Object.keys(GEAR_DEF).forEach(function (k) { push(function () { var d = GEAR_DEF[k]; return toImage(gearSvg(d), { w: Math.ceil(d.w * GEAR_K), h: Math.ceil(d.h * GEAR_K) }).then(function (c) { GEAR_IMG[k] = c; }); }); });
 }
-function rollGear() {
+function rollGear(rnd) {
+  rnd = rnd || Math.random;
   /* props are a treat: about 2 in 3 penguins wear nothing, 1 in 4 wear one prop, 1 in 12 wear two (and a rare few, three) */
-  var g = [0, 0, 0, 0], r = Math.random(), n = r < 0.667 ? 0 : r < 0.917 ? 1 : r < 0.99 ? 2 : 3, W = [0.34, 0.3, 0.22, 0.14], i, k, t, tot;
+  var g = [0, 0, 0, 0], r = rnd(), n = r < 0.667 ? 0 : r < 0.917 ? 1 : r < 0.99 ? 2 : 3, W = [0.34, 0.3, 0.22, 0.14], i, k, t, tot;
   for (i = 0; i < n; i++) {
     for (tot = 0, k = 0; k < 4; k++) if (!g[k]) tot += W[k];
-    t = Math.random() * tot;
+    t = rnd() * tot;
     for (k = 0; k < 3; k++) { if (g[k]) continue; if (t < W[k]) break; t -= W[k]; }
     if (g[k]) for (k = 0; k < 4 && g[k]; k++);
-    g[k] = 1 + Math.floor(Math.random() * GEAR_N[['h', 's', 'm', 'i'][k]]);
+    g[k] = 1 + Math.floor(rnd() * GEAR_N[['h', 's', 'm', 'i'][k]]);
   }
   return g;
 }
