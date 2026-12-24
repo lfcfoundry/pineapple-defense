@@ -682,20 +682,20 @@ function createEngine({width=360,height=640,condition='N0',preset='A',images={},
 
 // Module: input.mjs
 function pointInput(engine,{changed=()=>{}}={}){
- let owner=null,point=null,cancelled=false,keys=new Map();
+ let owner=null,point=null,canceled=false,keys=new Map();
  const active=()=>engine.condition!=='F0'&&engine.phase==='Active'&&!engine.legacy.S.paused&&!engine.inputLocked;
  const valid=p=>!!p&&p.x>=.06*engine.W&&p.x<=.94*engine.W&&p.y>=.50*engine.H&&p.y<=.90*engine.H;
  const isCancel=p=>{const x=engine.prefs.lh?8:engine.W-56;return p.x>=x&&p.x<=x+48&&p.y>=.5*engine.H-56&&p.y<=.5*engine.H-8;};
  const set=p=>{point=p;changed(p);};
- function cancel(reason='explicit') {const had=point!==null||owner!==null;owner=null;cancelled=false;keys.clear();set(null);if(had)engine.record({type:'cancellation',reason,intent:'unconfirmed'});return had;}
+ function cancel(reason='explicit') {const had=point!==null||owner!==null;owner=null;canceled=false;keys.clear();set(null);if(had)engine.record({type:'cancellation',reason,intent:'unconfirmed'});return had;}
  function fire(){if(!active()||!valid(point))return false;engine.record({type:'fire-command',point:{...point}});return engine.fire(point);}
  return {
-  get point(){return point},get owner(){return owner},get cancelled(){return cancelled},valid,isCancel,cancel,fire,
-  reset(){owner=null;point=null;cancelled=false;keys.clear();changed(null);},
+  get point(){return point},get owner(){return owner},get canceled(){return canceled},valid,isCancel,cancel,fire,
+  reset(){owner=null;point=null;canceled=false;keys.clear();changed(null);},
   focus(){if(active()&&!point)set({x:.5*engine.W,y:.70*engine.H});},
-  down(p){if(!active()||owner!==null||p.button!==0||p.isPrimary===false)return false;if(engine.legacy.S.rc>0){engine.legacy.S.rc=0;engine.record({type:'resume-skip'});return false;}if(!valid(p))return false;owner=p.pointerId;cancelled=false;set({x:p.x,y:p.y});return true;},
-  move(p){if(owner!==p.pointerId)return;if(isCancel(p)){cancelled=true;set(null);return;}if(!cancelled)set({x:p.x,y:p.y});},
-  up(p){if(owner!==p.pointerId)return;const wasCancelled=cancelled;owner=null;cancelled=false;if(wasCancelled||!valid(p)){engine.record({type:'cancellation',reason:wasCancelled?'cancel-region':'outside-release',intent:'unconfirmed'});cancel('outside-or-cancel');return;}set({x:p.x,y:p.y});if(engine.prefs.nonhold)return;fire();set(null);},
+  down(p){if(!active()||owner!==null||p.button!==0||p.isPrimary===false)return false;if(engine.legacy.S.rc>0){engine.legacy.S.rc=0;engine.record({type:'resume-skip'});return false;}if(!valid(p))return false;owner=p.pointerId;canceled=false;set({x:p.x,y:p.y});return true;},
+  move(p){if(owner!==p.pointerId)return;if(isCancel(p)){canceled=true;set(null);return;}if(!canceled)set({x:p.x,y:p.y});},
+  up(p){if(owner!==p.pointerId)return;const wasCanceled=canceled;owner=null;canceled=false;if(wasCanceled||!valid(p)){engine.record({type:'cancellation',reason:wasCanceled?'cancel-region':'outside-release',intent:'unconfirmed'});cancel('outside-or-cancel');return;}set({x:p.x,y:p.y});if(engine.prefs.nonhold)return;fire();set(null);},
   lost(id){if(owner===id)cancel('capture-loss');},
   pointerCancel(id){if(owner===id)cancel('pointercancel');},
   keyDown(key,repeat,now){if(!active()||repeat)return false;
