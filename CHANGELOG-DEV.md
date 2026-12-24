@@ -3,6 +3,20 @@
 What changed in each version, newest first, for developers, in three depths: **Quick** (what changed, one line each), **Details** (the key numbers, with the browser named) and **Deep** (design reasons, tests and what was tried, the complete record). Players read [CHANGELOG.md](CHANGELOG.md), which stays plain words. Version stamps use `year.month.day.HHMM` (US Eastern). Versions before 2026-10-16 had no recorded test browsers; the Deep tier says "not recorded" where that is so. Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE).
 
 
+## 2026.12.23.1950
+
+### Quick
+- Animation frames share their picture data as 32 px tiles; same sizes and quality, about half the download.
+
+### Details
+- Page as sent: 1.70 MB to 0.87 MB (gzip). Stage pictures ready (median of 7): ungoogled Chromium 156 275 to 178 ms, Firefox 158 151 to 113 ms, WebKitGTK 2.54.5 227 to 115 ms. Frame draw time level.
+- Game scenes against the previous build: 99.96% or more of pixels within 3/255 in all three. Single pictures against the original drawing: a little closer than before (95.1 vs 94.6% mean in Chromium).
+
+### Deep
+- About 3 in 4 of the tiles in the 52 frames repeat exactly, so each different tile is stored once in two WebP sheets (quality 100) and a frame is a list of 144 tile numbers (tools/bake_sprites.py, bakedFrame in src/game.js). Back views and small pictures stay whole. Plain WebP, so no browser needs a new feature.
+- Tried: animated AVIF (smaller still, but WebKitGTK cannot open it).
+- picture_gate.py now freezes the clock: the resting cannon breathes by real time and caused false differences.
+
 ## 2026.12.23.1914 · next release
 
 ### Quick
