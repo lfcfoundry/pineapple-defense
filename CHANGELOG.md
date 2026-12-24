@@ -4,7 +4,7 @@ What changed in each version of Pineapple Defense, in plain words. Version stamp
 
 Developers: [CHANGELOG-DEV.md](CHANGELOG-DEV.md) has the same versions in three depths (Quick, Details, Deep). Each release below lists the browsers it was tested in; where that was not recorded it says so.
 
-## @VER@
+## 2026.12.23.1914
 - The top bar sits higher on phones with a camera cutout.
 - Firing nonstop heats the cannon: the muzzle glows red hot and shots drift until it cools.
 - Cannon shots now throw glowing particles: a white-hot jet, sparks, embers, lit smoke and a glowing trail behind the pineapple.
@@ -51,7 +51,7 @@ Developers: [CHANGELOG-DEV.md](CHANGELOG-DEV.md) has the same versions in three 
 - The game's pictures (fruit, plants, gear) now come pre-drawn inside the file, so the first screens show up sooner and the page stays more responsive while they load, most of all in Chromium and Firefox. The file is about 1.6 MB bigger. They look the same to the eye.
 - Smoother in Firefox, with no change to how the game looks.
 - Frame rate is written as FPS everywhere, and the speed badge reads "60 FPS".
-- **Tested in:** ungoogled Chromium 155.0.8059.39, Firefox 158.0, WebKitGTK 2.52.6, GNOME Web 46.5 (quick check, one at a time, passed in 83.6 seconds); picture match against the old drawing at least 99.55% in all four. Not a release yet: the stamp comes with the next release.
+- **Tested in:** ungoogled Chromium 156.0.8078.79, Firefox 158.0, WebKitGTK 2.54.5 (MiniBrowser) (one at a time); the shipped minified page: ungoogled Chromium 156.0.8078.79.
 
 ## 2026.10.17.0716
 - New Device check in the tester build: one button plays 20 seconds of the game and says in plain words whether your device runs it Smooth, Mostly smooth, Choppy or Slow.

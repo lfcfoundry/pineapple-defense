@@ -209,7 +209,10 @@ if 'chromium' in LEGS:
         phase('chromium: launch')
         pg = br.new_page(viewport={'width': 500, 'height': 827}, **({'reduced_motion': 'reduce'} if CALM else {})); perr = []
         pg.on('pageerror', lambda e: perr.append(str(e))); pg.on('console', lambda m: perr.append(m.text) if m.type == 'error' else None)
-        pg.goto(url); pg.wait_for_function('window.__pd')
+        pg.goto(url)
+        for _ in range(600):   # polled from here: a packed page boots late, and Playwright's own waiting uses eval, which the page's security policy blocks
+            if pg.evaluate('!!window.__pd'): break
+            pg.wait_for_timeout(50)
         pg.evaluate('window.__qaFuzz=%d;window.__qaQuick=%d;window.__qaOnly=%s' % (FUZZ, SEED if QUICK else 0, json.dumps(ONLY))); pg.evaluate(PROBE)
         phase('chromium: page load')
         res = pg.evaluate('(async()=>{' + suite + '})()')

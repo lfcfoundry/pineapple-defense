@@ -71,8 +71,9 @@ A short picture tour shows the first time you open the game (you can skip it, an
 
 1. **Tap** where you want to hit and the cannon fires there (or choose **Swipe** in Settings). Each stage gives you a set number of pineapples.
 2. Clear the stage to earn 1 to 3 stars; spare pineapples pay bonus Golden Pineapples. From stage 3, penguins throw snowballs at the cannon: shoot them down, or buy a one-use Snow Shield. A hit only freezes the cannon for a moment.
-3. Each stage has five waves, shown by the bar across the top, then a **Champion**. Every Champion fights differently, and a hint tells you how to win.
-4. Every penguin you bonk pays Golden Pineapples (Rockhopper 1, Adélie 3, Gentoo 6, Champion 12). Spend them in the **Shop** on the title screen.
+3. Firing nonstop heats the cannon: the muzzle glows red hot and shots drift until it cools.
+4. Each stage has five waves, shown by the bar across the top, then a **Champion**. Every Champion fights differently, and a hint tells you how to win.
+5. Every penguin you bonk pays Golden Pineapples (Rockhopper 1, Adélie 3, Gentoo 6, Champion 12). Spend them in the **Shop** on the title screen.
 
 **Handy things to know**
 
