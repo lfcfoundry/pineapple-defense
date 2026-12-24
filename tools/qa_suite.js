@@ -545,6 +545,19 @@ await T('calm idle: the title scene holds still after 30 s untouched and moves a
     return r0 + ' animations, held at 0 after 30 s, back to ' + back + ' on touch'; } finally { clk.restore(); }
 });
 
+await T('challenge a friend: the link, the same penguins, the saved run is safe', async () => {
+  const sv = P.sv(), keep = [sv.stage, sv.wave, sv.golden];
+  await go(2, 0); P.S.kos = 31; P.S.left = 6; P.win(); if (card().b3 !== 'Challenge a friend' && $('gBtn3').textContent !== 'Challenge a friend') throw new Error('no challenge button');
+  await go(2, 3); P.win(); if (!$('gBtn3').hidden && $('gBtn3').textContent === 'Challenge a friend') throw new Error('offered for a stage joined half way');
+  let sent = ''; const sh = navigator.share; Object.defineProperty(navigator, 'share', { configurable: true, value: d => { sent = d.url; return Promise.resolve(); } });
+  try { await go(2, 0); P.win(); $('gBtn3').click(); await wait(20); } finally { Object.defineProperty(navigator, 'share', { configurable: true, value: sh }); }
+  if (!/^https:\/\/lfcfoundry\.github\.io\/pineapple-defense\/play\/#beat=2\.\d+\.\d+\.\d+$/.test(sent)) throw new Error('link from a saved copy: ' + sent);
+  const run = async () => { P.friend({ stage: 2, seed: 424242, kos: 31, spare: 6 }); if (!await wf(() => cardUp() && card().t === 'A friend dares you!')) throw new Error('no dare card'); P.step(9, 0.033, 0); return P.penguins.map(g => g.kind + ':' + g.x0.toFixed(4) + ':' + g.gear).join(' '); };
+  const a = await run(), b = await run(); if (!a || a !== b) throw new Error('not the same penguins: ' + a + ' / ' + b);
+  P.win(); if (card().b1 !== 'Send yours back' || !/Your friend wins/.test(card().body)) throw new Error('result card: ' + card().body);
+  sv.stage = keep[0]; sv.wave = keep[1]; sv.golden = keep[2]; return sent.split('#')[1];
+});
+
 await T('replay keeps the saved run; best scores', async () => {
   const sv = P.sv(); sv.cleared = 2; sv.stage = 4; sv.wave = 3; sv.golden = 77; sv.bs2 = 0; P.replay(2); if (!await wf(() => P.S && P.S.replay, 3000)) throw new Error('replay did not start');
   const S = P.S; P.bot = true; P.step(40, 0.05, 0); if (sv.stage !== 4 || sv.wave !== 3 || sv.golden !== 77) throw new Error('replay overwrote progress: ' + sv.stage + '/' + sv.wave + '/' + sv.golden);

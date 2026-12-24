@@ -3,6 +3,17 @@
 What changed in each version, newest first, for developers, in three depths: **Quick** (what changed, one line each), **Details** (the key numbers, with the browser named) and **Deep** (design reasons, tests and what was tried, the complete record). Players read [CHANGELOG.md](CHANGELOG.md), which stays plain words. Version stamps use `year.month.day.HHMM` (US Eastern). Versions before 2026-10-16 had no recorded test browsers; the Deep tier says "not recorded" where that is so. Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE).
 
 
+## 2026.12.23.2002
+
+### Quick
+- Challenge a friend: a #beat= link carries the stage, penguin seed, knockouts and spare pineapples.
+
+### Details
+- No network use added; the data sits after the # in the address. Each player keeps their own upgrades.
+
+### Deep
+- Lanes, kinds and hats come from a seeded generator (src/game.js seeded, spawn; src/gear.js rollGear). Snowballs, pickups and Champion moves are not seeded. A saved copy of the game links to the public address.
+
 ## 2026.12.23.1950
 
 ### Quick
