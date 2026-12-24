@@ -473,7 +473,7 @@ function banner(text, ms) {
 /* gradient and small-sprite caches, cleared whenever the layout or resolution changes */
 var GK = {}, SPR = {};
 function gk(key, make) { return GK[key] || (GK[key] = make()); }
-/* draw something once into a small canvas and stamp it afterwards: fn(ox, oy) paints with its anchor at (ox, oy) */
+/* draw something once into a small canvas and stamp it afterward: fn(ox, oy) paints with its anchor at (ox, oy) */
 function stamp(key, x, y, w, h, ox, oy, fn) {
   var e = SPR[key], c, g, c0;
   if (!e) {
@@ -1620,7 +1620,7 @@ function drawFx(fs) {
     ctx.restore();
   }
 }
-/* confetti is drawn in batches: one path per colour and fade step (coins and crumbs have their own), so a burst of 150 bits costs a few dozen canvas calls, not a thousand */
+/* confetti is drawn in batches: one path per color and fade step (coins and crumbs have their own), so a burst of 150 bits costs a few dozen canvas calls, not a thousand */
 /* each flying bit is a small ready picture copied into place: WebKitGTK is slow at filling one big path made of many bits spread over the screen */
 function bitSprite(k, c) {
   var key = 'bit' + k + c, e = SPR[key], g;

@@ -762,7 +762,7 @@ await T('helpers are gone: an old Auto Slingshot or Lime Launcher in a save does
 });
 
 await T('fuzz ' + FUZZ + 's per stage, random actions', async () => {
-  const sv = P.sv(), prog = JSON.parse(JSON.stringify(sv));   /* the cannon bot can clear stages and earn trophies: put the whole save back afterwards so later checks start from the same save as before */
+  const sv = P.sv(), prog = JSON.parse(JSON.stringify(sv));   /* the cannon bot can clear stages and earn trophies: put the whole save back afterward so later checks start from the same save as before */
   sv.gu = 3; sv.um = 3; sv.ra = 2; sv.au = 1; sv.ar = 3; sv.ap = 2; sv.lm = 3; sv.bank = 5000; let clicks = 0, stages = new Set();
   for (const st of [1, 2, 3, 4, 5]) {
     await go(st, 0); P.st('um', 3); P.bot = true; const W = window.innerWidth, H = window.innerHeight;

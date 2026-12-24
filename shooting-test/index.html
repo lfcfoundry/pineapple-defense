@@ -414,7 +414,7 @@ html{--w1:#8fc3e0;--w2:#cfe6ec;--w3:#f1e2b8;--wash:linear-gradient(180deg,var(--
 html,body{height:100%;margin:0;overflow:hidden;background:var(--wash,#23203f);overscroll-behavior:none;font-family:var(--body);color:var(--fg);touch-action:manipulation;-webkit-user-select:none;user-select:none}
 body{height:100dvh;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;align-items:center;justify-content:center}
 #stage{position:relative;flex:none;width:360px;height:640px;container-type:size;overflow:hidden;border-radius:14px;background:#cfe6ec;outline:1px solid rgba(255,255,255,.08)}
-body{background:var(--shade,none) 0 0/100% 100% no-repeat,var(--wash,#23203f)}   /* the page wash stays on the body too: the tester's colour views filter the body only */
+body{background:var(--shade,none) 0 0/100% 100% no-repeat,var(--wash,#23203f)}   /* the page wash stays on the body too: the tester's color views filter the body only */
 .title{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,var(--sky-top) 0%,#cfe6ec 50%,var(--sky-bot) 80%)}
 .scene{position:absolute;inset:0;overflow:hidden;border-radius:14px}
 .title::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at 50% 55%,transparent 62%,rgba(42,18,13,.2) 100%)}
@@ -2746,7 +2746,7 @@ html:not([data-hc="1"])[data-cbar="1"] .prog,html:not([data-hc="1"])[data-cbar="
 //@end
 //@begin stageImport
       // Stores an imported state for the next page load: keeps the current game in `<key>-before-load`, pauses saving.
-      // Call location.reload() afterwards. Returns false if storage refused.
+      // Call location.reload() afterward. Returns false if storage refused.
       stageImport: function (imported, currentState) {
         try {
           imported[stamp] = Date.now();
@@ -3535,7 +3535,7 @@ function banner(text, ms) {
 /* gradient and small-sprite caches, cleared whenever the layout or resolution changes */
 var GK = {}, SPR = {};
 function gk(key, make) { return GK[key] || (GK[key] = make()); }
-/* draw something once into a small canvas and stamp it afterwards: fn(ox, oy) paints with its anchor at (ox, oy) */
+/* draw something once into a small canvas and stamp it afterward: fn(ox, oy) paints with its anchor at (ox, oy) */
 function stamp(key, x, y, w, h, ox, oy, fn) {
   var e = SPR[key], c, g, c0;
   if (!e) {
@@ -4851,7 +4851,7 @@ function drawBrolly(x, y, r, open, col, rot) {
   }
   ctx.restore();
 }
-/* the open canopy is painted once per colour and size; opening is a scale about the foot of the stick */
+/* the open canopy is painted once per color and size; opening is a scale about the foot of the stick */
 var BROLLY = {};
 function brollyCanvas(ci, r) {
   var key = ci + 'x' + Math.round(r) + 'x' + DPR, c = BROLLY[key], g, c0, pw = Math.ceil(r * 2.5), ph = Math.ceil(r * 2.9);
@@ -4885,7 +4885,7 @@ function closedUmb(ci) {
 function drawUmbrellas() {
   var i, u, o, e, s, al, op, wob;
   for (i = 0; i < S.umL; i++) {
-    /* closed umbrellas lie on the table next to the sling: one small cached sprite per colour */
+    /* closed umbrellas lie on the table next to the sling: one small cached sprite per color */
     var x = mx(0.345 + i * 0.04), y = H * 0.881, cu = closedUmb(i % 3);
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.09 + i * 0.05); ctx.drawImage(cu, -cu.width / DPR / 2, -cu.height / DPR / 2, cu.width / DPR, cu.height / DPR); ctx.restore();
   }
@@ -6249,7 +6249,7 @@ function drawFx(fs) {
     ctx.restore();
   }
 }
-/* confetti is drawn in batches: one path per colour and fade step (coins and crumbs have their own), so a burst of 150 bits costs a few dozen canvas calls, not a thousand */
+/* confetti is drawn in batches: one path per color and fade step (coins and crumbs have their own), so a burst of 150 bits costs a few dozen canvas calls, not a thousand */
 var PCOL = [], PCI = {}, PB = [], PAL = [0.35, 0.75, 1];
 function drawBits() {
   var i, b, key, list, n, j, al, co, sn, sr, hh, cr, sq, ci;
