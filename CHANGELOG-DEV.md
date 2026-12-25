@@ -3,6 +3,17 @@
 What changed in each version, newest first, for developers, in three depths: **Quick** (what changed, one line each), **Details** (the key numbers, with the browser named) and **Deep** (design reasons, tests and what was tried, the complete record). Players read [CHANGELOG.md](CHANGELOG.md), which stays plain words. Version stamps use `year.month.day.HHMM` (US Eastern). Versions before 2026-10-16 had no recorded test browsers; the Deep tier says "not recorded" where that is so. Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE).
 
 
+## 2026.12.24.1942
+
+### Quick
+- Changes are now kept when the storage our apps share in the browser is full.
+
+### Details
+- save-kit: when the main write fails for lack of room, the second copy (IndexedDB) takes the save and `recover()` brings it back. back-close 1.2.1 (history fallback only).
+
+### Deep
+- All our pages share one 5 MB store. `save()` threw before writing its second copy.
+
 ## 2026.12.24.1356
 
 ### Quick
