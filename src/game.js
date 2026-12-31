@@ -1095,14 +1095,14 @@ function confirmReset() {
 function doReset() {
   resetBackup = JSON.parse(JSON.stringify(sv));
   sv.bank = 0; sv.au = 0; sv.ar = 0; sv.ap = 0; sv.gu = 0; sv.um = 0; sv.ra = 0; sv.run = 0; sv.cd = 0; sv.rl = 0; sv.lm = 0; sv.bs1 = sv.bs2 = sv.bs3 = sv.bs4 = sv.bs5 = 0; sv.sl = 0; sv.oSt = 0; sv.stage = 1; sv.wave = 0; sv.golden = 0; sv.cheer = 100; sv.cleared = 0;
-  kit.save(sv); updateContinue();
+  kit.startOver(); kit.save(sv); updateContinue();
   showCard('Fresh start!', 'Everything is cleared and your trophies stayed. Ready to play from the beginning?', 'Play', function () { resetBackup = null; startAgain(); }, 'Undo reset', undoReset);
 }
 function undoReset() {
   var b = resetBackup, k; resetBackup = null;
   if (!b) { toTitle(); return; }
   for (k in b) sv[k] = b[k];
-  kit.save(sv); updateContinue(); runEndCard();
+  kit.startOver(); kit.save(sv); updateContinue(); runEndCard();
 }
 var lossKey = '', lossN = 0;   /* how many times in a row the same wave was lost (this visit only) */
 function endStage(win) {

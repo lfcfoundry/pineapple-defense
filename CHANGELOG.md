@@ -4,6 +4,10 @@ What changed in each version of Pineapple Defense, in plain words. Version stamp
 
 Developers: [CHANGELOG-DEV.md](CHANGELOG-DEV.md) has the same versions in three depths (Quick, Details, Deep). Each release below lists the browsers it was tested in; where that was not recorded it says so.
 
+## 2026.12.31.0429
+- Your newest progress now survives a crash, even if the browser is slow or unable to open its second copy of your save.
+- **Tested in:** ungoogled Chromium 156.0.8078.79 and Firefox 158.0 (save and crash cases only).
+
 ## 2026.12.24.1942
 - Changes are now kept when the storage our apps share in the browser is full.
 - **Tested in:** ungoogled Chromium 156.0.8078.79, Firefox 158.0, WebKitGTK 2.54.5 (MiniBrowser) (one at a time); the shipped minified page: ungoogled Chromium 156.0.8078.79.
