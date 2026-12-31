@@ -162,7 +162,9 @@ function loadAssets() {
 }
 
 /* ---------- save ---------- */
-var kit = SaveKit.create({ key: 'pd-save', prefix: 'PD1', durable: true,
+/* When the second copy and this save have both moved on, the one further into the game stays. */
+function prog(x) { return (x.cleared | 0) * 1000 + (x.stage | 0) * 100 + (x.wave | 0); }
+var kit = SaveKit.create({ pick: function (copy, cur) { return prog(copy) >= prog(cur); }, key: 'pd-save', prefix: 'PD1', durable: true,
   schema: { stage: 'int:5', wave: 'int:8', golden: 'int:9999', cheer: 'int:100', cleared: 'int:5', bank: 'int:999999', ach: 'int:1023', au: 'int:1', ar: 'int:3', ap: 'int:2', ac2: 'int:65535', gu: 'int:3', um: 'int:3', ra: 'int:2', run: 'int:99', cd: 'int:1', lm: 'int:3', lh: 'int:1', arc: 'int:2', hc: 'int:1', lt: 'int:1', thr: 'int:99', bs1: 'int:9999', bs2: 'int:9999', bs3: 'int:9999', bs4: 'int:9999', bs5: 'int:9999', rl: 'int:9', tr: 'int:1', sp: 'int:4', bb: 'int:1', bv: 'int:1', hp: 'int:1', fp: 'int:1', ib: 'int:1', tc: 'int:1', sl: 'int:99', sg: 'int:9999', sc: 'int:100', hs: 'int:1', oSt: 'int:5', oWv: 'int:8', oGd: 'int:9999', oCh: 'int:100', oSl: 'int:99', oSg: 'int:9999', oSc: 'int:100', oRun: 'int:99', oCd: 'int:1', oRl: 'int:9', sk: 'int:3', cp: 'int:1', hh: 'int:2', wl: 'int:1', ao: 'int:1', ef: 'int:1', dg: 'int:1', lp: 'int:1', ro: 'int:1' },
   defaults: { stage: 1, wave: 0, golden: 0, cheer: 100, cleared: 0, bank: 0, ach: 0, au: 0, ar: 0, ap: 0, ac2: 0, gu: 0, um: 0, ra: 0, run: 0, cd: 0, lm: 0, lh: 0, arc: 0, hc: 0, lt: 0, thr: 0, cm: 0, sh: 0, bs1: 0, bs2: 0, bs3: 0, bs4: 0, bs5: 0, rl: 0, tr: 0, sp: 0, bb: 0, bv: 0, hp: 0, fp: 0, ib: 0, tc: 0, sl: 0, sg: 0, sc: 0, hs: 0, oSt: 0, oWv: 0, oGd: 0, oCh: 0, oSl: 0, oSg: 0, oSc: 0, oRun: 0, oCd: 0, oRl: 0, sk: 2, sa: 0, cp: 0, hh: 0, wl: 1, ao: 0, ef: 0, dg: 1, lp: 0, ro: 0 } });
 var sv = kit.load() || kit.validate({});
@@ -207,7 +209,15 @@ function updateContinue() {
   $('bRep').disabled = !(sv.cleared >= 1); if (typeof SHOP === 'object') updateGoal();
 }
 updateContinue();
-kit.recover().then(function (n) { if (!n) return; var key; for (key in n) sv[key] = n[key]; normSv(); helperRefund(); applyPrefs(); updateContinue(); });   /* a crash can lose the last minute of localStorage writes; the IndexedDB copy is kept only if it is newer */
+/* a crash can lose the last minute of localStorage writes; the IndexedDB copy is kept only if it is newer. It is taken between stages only: mid-stage it is put off, kept safe, and asked for again. */
+function takeNewer() {
+  kit.recover().then(function (n) {
+    if (!n) return;
+    if (document.documentElement.hasAttribute('data-st')) { kit.recoverLater(); setTimeout(takeNewer, 1000); return; }
+    var key; for (key in n) sv[key] = n[key]; normSv(); helperRefund(); applyPrefs(); updateContinue();
+  });
+}
+takeNewer();
 
 /* ---------- state ---------- */
 var S, penguins, shots, bits, pops, rings, flys, saveT = 0;
