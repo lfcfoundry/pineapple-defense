@@ -3,6 +3,17 @@
 What changed in each version, newest first, for developers, in three depths: **Quick** (what changed, one line each), **Details** (the key numbers, with the browser named) and **Deep** (design reasons, tests and what was tried, the complete record). Players read [CHANGELOG.md](CHANGELOG.md), which stays plain words. Version stamps use `year.month.day.HHMM` (US Eastern). Versions before 2026-10-16 had no recorded test browsers; the Deep tier says "not recorded" where that is so. Copyright (c) 2026 LFC Foundry. MIT License (see LICENSE).
 
 
+## 2026.12.31.0429
+
+### Quick
+Newer progress is no longer replaced by older progress after a crash. Old saves open as before.
+
+### Details
+save-kit 2.9.0 (was 1.4.0). Reset and undo replace the second copy on purpose.
+
+### Deep
+A failed or late database read used to count as "nothing there", so the next save overwrote the newer copy.
+
 ## 2026.12.24.1942
 
 ### Quick
