@@ -213,7 +213,7 @@ updateContinue();
 function takeNewer() {
   kit.recover().then(function (n) {
     if (!n) return;
-    if (document.documentElement.hasAttribute('data-st')) { kit.recoverLater(); setTimeout(takeNewer, 1000); return; }
+    if (document.documentElement.hasAttribute('data-st') || gameEl.hidden === false) { kit.recoverLater(); setTimeout(takeNewer, 1000); return; }
     var key; for (key in n) sv[key] = n[key]; normSv(); helperRefund(); applyPrefs(); updateContinue();
   });
 }
