@@ -297,7 +297,7 @@ for _wf, _gnome in (('--wk', False),) if 'webkit' in LEGS else ():   # WebKitGTK
     if not all(shutil.which(x) for x in ('WebKitWebDriver', 'xvfb-run', 'dbus-run-session')): print('WebKitWebDriver, xvfb-run or dbus-run-session is missing (run kb-browsers/install.sh as root)'); sys.exit(2)
     if _gnome and not shutil.which('epiphany'): print('epiphany (GNOME Web) is missing (run kb-browsers/install.sh as root)'); sys.exit(2)
     port = 4600 + os.getpid() % 300 + (1 if _gnome else 0)
-    drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port],
+    drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 2560x1600x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port],
                            env=dict(os.environ, GTK_A11Y='none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     d = None
     try:
