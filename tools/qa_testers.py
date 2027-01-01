@@ -64,7 +64,7 @@ if 'webkit' in LEGS:
     from selenium.webdriver.common.options import ArgOptions
     if not all(shutil.which(x) for x in ('WebKitWebDriver', 'xvfb-run', 'dbus-run-session')): print('WebKitWebDriver, xvfb-run or dbus-run-session is missing'); sys.exit(2)
     port = 4900 + os.getpid() % 300
-    drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port],
+    drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 2560x1600x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port],
                            env=dict(os.environ, GTK_A11Y='none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1'), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     d = None
     try:

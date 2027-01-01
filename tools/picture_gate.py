@@ -29,7 +29,7 @@ def run(which, url, body, wait_expr='!!window.__pd', fresh=True):
         else:
             from selenium.webdriver.common.options import ArgOptions
             port = 4900 + os.getpid() % 90
-            drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port], env=dict(os.environ, GTK_A11Y='none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1'), preexec_fn=os.setsid, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            drv = subprocess.Popen(['xvfb-run', '-a', '-s', '-screen 0 2560x1600x24', 'dbus-run-session', '--', 'WebKitWebDriver', '--port=%d' % port], env=dict(os.environ, GTK_A11Y='none', WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS='1'), preexec_fn=os.setsid, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             for _ in range(40):
                 try:
                     o = ArgOptions()
